@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/dd/:match*", "destination": "https://drunkards-dilemma.vercel.app/_vercel/insights/:match*" }
+  ]
+}

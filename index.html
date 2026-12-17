@@ -3,12 +3,32 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Drunkard's Dilemma</title>
+    <title>Drunkard's Dilemma: what should I drink tonight?</title>
+    <meta name="description" content="Can't decide what to drink? Answer 8 quick questions about your mood, the weather and your budget, and get a bottle, a mixer and a cocktail from 80+ brands." />
+    <link rel="canonical" href="https://drunkards-dilemma.vercel.app/" />
+    <meta name="theme-color" content="#0a0808" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- Share previews (iMessage, WhatsApp, Discord, Reddit, X) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Drunkard's Dilemma" />
+    <meta property="og:title" content="Drunkard's Dilemma: what should I drink tonight?" />
+    <meta property="og:description" content="8 questions. One bottle, one mixer, one cocktail. Built for the 'idk, you pick' moment." />
+    <meta property="og:url" content="https://drunkards-dilemma.vercel.app/" />
+    <meta property="og:image" content="https://drunkards-dilemma.vercel.app/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://drunkards-dilemma.vercel.app/og.png" />
+
+    <script type="application/ld+json">
+      {"@context":"https://schema.org","@type":"WebApplication","name":"Drunkard's Dilemma","url":"https://drunkards-dilemma.vercel.app/","applicationCategory":"LifestyleApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+    </script>
   </head>
   <body class="bg-ink text-white">
+    <noscript>Drunkard's Dilemma is a drink picker: answer 8 questions and get a bottle, a mixer and a cocktail. Turn on JavaScript to use it.</noscript>
     <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-    <script defer src="/_vercel/insights/script.js"></script>
+    <!-- Vercel Web Analytics, served from a first-party path so ad blockers don't drop it (see vercel.json) -->
+    <script defer src="/dd/script.js" data-endpoint="/dd"></script>
   </body>
 </html>
