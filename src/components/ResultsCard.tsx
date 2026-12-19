@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 import type { Brand } from '../types'
 import ConvinceMe from './ConvinceMe'
 import DrinkRecipe from './DrinkRecipe'
@@ -34,7 +34,7 @@ function confidenceLabel(c: number): string {
 }
 
 export default function ResultsCard({
-  brand, mixer, rationale, onRetake, alts, confidence, onReroll
+  brand, mixer, rationale, onRetake, alts, confidence, onReroll, shareUrl, shareText
 }: {
   brand?: Brand
   mixer: string
@@ -43,7 +43,10 @@ export default function ResultsCard({
   alts: Brand[]
   confidence: number
   onReroll: () => void
+  shareUrl?: string
+  shareText?: string
 }) {
+  const [shareNote, setShareNote] = useState<string | null>(null)
   const grad = brand ? catClass[brand.category] : 'bg-white/10'
 
   return (
@@ -111,13 +114,20 @@ export default function ResultsCard({
             className="btn"
             onClick={async () => {
               try {
-                await shareStory()
+                const outcome = await shareStory(
+                  'story-card-root',
+                  shareUrl && shareText ? { url: shareUrl, text: shareText } : undefined,
+                )
+                if (outcome === 'copied') {
+                  setShareNote('Link copied')
+                  setTimeout(() => setShareNote(null), 2500)
+                }
               } catch (err) {
                 console.error('Share failed', err)
               }
             }}
           >
-            Share
+            {shareNote ?? 'Share'}
           </button>
         </div>
       </div>

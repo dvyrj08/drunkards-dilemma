@@ -8,6 +8,8 @@ import QuickPick from './components/QuickPick'
 import DrinkDirectory from './components/DrinkDirectory'
 import type { Answers } from './types'
 import { scoreBrands, wittyRationale, pickMixer } from './logic/scorer'
+import { readSharedResult, buildShareUrl, clearSharedParams } from './lib/shareLink'
+import brandsRaw from './data/brands.json'
 
 const steps = [
   { key: 'mood',      title: 'Mood right now?',        options: ['radiant','chill','spicy','savage','classy','adventurous','melancholy'] },
@@ -21,12 +23,20 @@ const steps = [
 ] as const
 
 type StepKey = typeof steps[number]['key']
+
+const validBrandIds = new Set((brandsRaw as { id: string }[]).map(b => b.id))
+const allowedOptions: Record<string, readonly string[]> = Object.fromEntries(steps.map(s => [s.key, s.options]))
 type Phase = 'quiz' | 'thinking' | 'results' | 'directory'
 
 export default function App() {
-  const [phase, setPhase]       = useState<Phase>('quiz')
+  // A shared result link (?r=brand&m=mixer&mood=...) opens straight to that result
+  const [initialShared] = useState(() => readSharedResult(validBrandIds, allowedOptions))
+  const [shared, setShared]     = useState<{ brandId: string; mixer?: string } | null>(
+    initialShared ? { brandId: initialShared.brandId, mixer: initialShared.mixer } : null
+  )
+  const [phase, setPhase]       = useState<Phase>(initialShared ? 'results' : 'quiz')
   const [step, setStep]         = useState(0)
-  const [answers, setAnswers]   = useState<Answers>({})
+  const [answers, setAnswers]   = useState<Answers>(initialShared?.answers ?? {})
   const [resultIndex, setResultIndex] = useState(0)
   const [advancing, setAdvancing] = useState(false)
   const advanceTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -45,7 +55,7 @@ export default function App() {
   }
 
   const goNext = (fromStep: number) => {
-    if (fromStep >= total - 1) setPhase('thinking')
+    if (fromStep >= total - 1) { leaveShared(); setPhase('thinking') }
     else setStep(fromStep + 1)
   }
 
@@ -87,7 +97,15 @@ export default function App() {
     setAnswer(current.key, opts[Math.floor(Math.random() * opts.length)])
   }
 
+  const leaveShared = () => {
+    if (shared) {
+      setShared(null)
+      clearSharedParams()
+    }
+  }
+
   const retake = () => {
+    leaveShared()
     clearAdvanceTimer()
     setAdvancing(false)
     setAnswers({})
@@ -97,15 +115,35 @@ export default function App() {
   }
 
   const handleSkipQuiz = () => {
+    leaveShared()
     setAnswers({})
     setResultIndex(0)
     setPhase('results')
   }
 
   const { ranked, alts, confidence } = useMemo(() => scoreBrands(answers), [answers])
-  const reroll = () => setResultIndex(i => (i + 1) % ranked.length)
-  const winner = ranked[resultIndex]?.brand
-  const mixer  = useMemo(() => pickMixer(winner, answers), [winner, answers])
+  const sharedBrand = shared ? ranked.find(r => r.brand.id === shared.brandId)?.brand : undefined
+  const reroll = () => {
+    if (shared) {
+      // Leave the shared pick: the next result is the top match for the same answers,
+      // or the one after it when the shared pick was already the top match
+      const sharedIdx = ranked.findIndex(r => r.brand.id === shared.brandId)
+      leaveShared()
+      setResultIndex(sharedIdx === 0 ? 1 % ranked.length : 0)
+      return
+    }
+    setResultIndex(i => (i + 1) % ranked.length)
+  }
+  const winner = sharedBrand ?? ranked[resultIndex]?.brand
+  const mixer  = useMemo(() => {
+    if (sharedBrand && shared?.mixer && sharedBrand.mixers.includes(shared.mixer)) return shared.mixer
+    return pickMixer(winner, answers)
+  }, [winner, answers, sharedBrand, shared])
+  const shownAlts = alts.filter(a => a.id !== winner?.id)
+  const shareUrl  = winner ? buildShareUrl(winner.id, mixer, answers) : undefined
+  const shareText = winner
+    ? `Drunkard's Dilemma says I'm drinking ${winner.displayName} + ${mixer} tonight. What's yours?`
+    : undefined
 
   const rationale = useMemo(
     () => winner
@@ -155,7 +193,7 @@ export default function App() {
           </button>
           <button
             className="btn text-sm text-white bg-black/40 backdrop-blur-sm border border-white/20 hover:bg-black/60 transition-colors"
-            onClick={() => setPhase('directory')}
+            onClick={() => { leaveShared(); setPhase('directory') }}
           >
             Browse
           </button>
@@ -197,15 +235,27 @@ export default function App() {
             </div>
           </>
         ) : phase === 'results' ? (
-          <ResultsCard
-            brand={winner}
-            mixer={mixer}
-            rationale={rationale}
-            alts={alts}
-            confidence={confidence}
-            onRetake={retake}
-            onReroll={reroll}
-          />
+          <>
+            {shared && (
+              <div className="card text-center space-y-3">
+                <p className="text-sm text-white/80">Someone shared their drink pick with you.</p>
+                <button className="btn btn-primary w-full text-base" onClick={retake}>
+                  Find my drink →
+                </button>
+              </div>
+            )}
+            <ResultsCard
+              brand={winner}
+              mixer={mixer}
+              rationale={rationale}
+              alts={shownAlts}
+              confidence={confidence}
+              onRetake={retake}
+              onReroll={reroll}
+              shareUrl={shareUrl}
+              shareText={shareText}
+            />
+          </>
         ) : null}
 
         <FooterLegal />
