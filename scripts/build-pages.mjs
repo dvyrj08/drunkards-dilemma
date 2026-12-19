@@ -149,7 +149,7 @@ for (const name of Object.keys(recipes)) {
   const description = `How to make a ${name}: ${r.ingredients.length} ingredients${made.length ? `, made with ${made.map(b => b.displayName).join(', ')}` : ''}.`
   const body = `
 <h1>${esc(name)}</h1>
-<p class="lead">${esc(r.method)}</p>
+<p class="lead">${esc(name)} takes ${r.ingredients.length} ingredients${made.length ? ` and works with ${esc(list(made.map(b => b.displayName)))}` : ''}.</p>
 ${recipeCard(name, { link: false })}
 ${made.length ? `<h2>Made with</h2><ul class="links">${made.map(b => `<li><a href="/mix/${esc(b.id)}/">${esc(b.displayName)}</a></li>`).join('')}</ul>` : ''}
 ${related.length ? `<h2>More cocktails like this</h2><ul class="links">${related.map(c => `<li><a href="/cocktail/${slug(c)}/">${esc(c)}</a></li>`).join('')}</ul>` : ''}
