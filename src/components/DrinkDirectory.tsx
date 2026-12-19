@@ -110,6 +110,12 @@ export default function DrinkDirectory({ onBack }: { onBack: () => void }) {
             {selected.cocktails.length > 0 && (
               <CocktailChips cocktails={selected.cocktails} />
             )}
+            <a
+              href={`/mix/${selected.id}/`}
+              className="block text-center text-sm font-semibold underline text-white/90 hover:text-white"
+            >
+              Full page: what to mix with {selected.displayName} →
+            </a>
           </div>
         </div>
       </div>

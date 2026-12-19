@@ -36,7 +36,7 @@ export default function StoryCard({ brand, mixer, rationale, logoSrc }: StoryCar
         left: '-9999px',
         width: 1080,
         height: 1920,
-        fontFamily: '"DM Sans", -apple-system, sans-serif',
+        fontFamily: 'Inter, -apple-system, sans-serif',
         overflow: 'hidden',
         background: '#0a0a0a',
       }}
