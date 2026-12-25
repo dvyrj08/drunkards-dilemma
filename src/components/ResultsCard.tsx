@@ -27,11 +27,9 @@ const catLabel: Partial<Record<NonNullable<Brand['category']>, string>> = {
   tennessee: 'Tennessee Whiskey',
 }
 
-function confidenceLabel(c: number): string {
-  if (c >= 70) return 'Strong match'
-  if (c >= 45) return 'Good match'
-  return 'Close call'
-}
+// Only a strong match earns a badge; weaker matches show none rather than a
+// negative label that reads like the quiz is unsure
+const STRONG_MATCH = 70
 
 export default function ResultsCard({
   brand, mixer, rationale, onRetake, alts, confidence, onReroll, shareUrl, shareText
@@ -57,9 +55,9 @@ export default function ResultsCard({
           <span className="category-pill self-end -mt-4">{catLabel[brand.category] ?? brand.category}</span>
         )}
 
-        {brand && (
+        {brand && confidence >= STRONG_MATCH && (
           <span className="text-xs font-bold tracking-widest uppercase bg-white/15 backdrop-blur-sm border border-white/30 px-3 py-1 rounded-full">
-            {confidenceLabel(confidence)}
+            Strong match
           </span>
         )}
 
@@ -90,7 +88,7 @@ export default function ResultsCard({
 
         {alts.length > 0 && (
           <div>
-            <p className="text-sm text-white/60 mb-2">{confidence < 40 ? 'Close race — worth exploring:' : 'Want something different?'}</p>
+            <p className="text-sm text-white/60 mb-2">Want something different?</p>
             <div className="flex flex-wrap gap-2">
               {alts.map(a => {
                 const lp = logoPropsFor(a.id)
