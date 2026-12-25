@@ -6,8 +6,9 @@ import ResultsCard from './components/ResultsCard'
 import FooterLegal from './components/FooterLegal'
 import QuickPick from './components/QuickPick'
 import DrinkDirectory from './components/DrinkDirectory'
-import type { Answers } from './types'
-import { scoreBrands, wittyRationale, pickMixer } from './logic/scorer'
+import type { Answers, Brand } from './types'
+import { scoreSide, pickSide, sideOf, wittyRationale, pickMixer } from './logic/scorer'
+import type { Side } from './logic/scorer'
 import { readSharedResult, buildShareUrl, clearSharedParams } from './lib/shareLink'
 import brandsRaw from './data/brands.json'
 
@@ -24,6 +25,25 @@ const validBrandIds = new Set((brandsRaw as { id: string }[]).map(b => b.id))
 const allowedOptions: Record<string, readonly string[]> = Object.fromEntries(steps.map(s => [s.key, s.options]))
 type Phase = 'quiz' | 'thinking' | 'results' | 'directory'
 
+const allBrands = brandsRaw as Brand[]
+
+// The animated background needs WebGL. Without it (some phones, privacy browsers),
+// skip the background instead of letting it take the whole page down.
+function hasWebGL(): boolean {
+  try {
+    const c = document.createElement('canvas')
+    return !!(c.getContext('webgl2') || c.getContext('webgl'))
+  } catch {
+    return false
+  }
+}
+
+class BackgroundBoundary extends React.Component<{ children: React.ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() { return { failed: true } }
+  render() { return this.state.failed ? null : this.props.children }
+}
+
 export default function App() {
   // A shared result link (?r=brand&m=mixer&mood=...) opens straight to that result
   const [initialShared] = useState(() => readSharedResult(validBrandIds, allowedOptions))
@@ -33,7 +53,10 @@ export default function App() {
   const [phase, setPhase]       = useState<Phase>(initialShared ? 'results' : 'quiz')
   const [step, setStep]         = useState(0)
   const [answers, setAnswers]   = useState<Answers>(initialShared?.answers ?? {})
-  const [resultIndex, setResultIndex] = useState(0)
+  // Which side is showing (null = the side the answers picked) and how far 'Try another' has gone on each
+  const [sideOverride, setSideOverride] = useState<Side | null>(null)
+  const [sideIndex, setSideIndex] = useState<Record<Side, number>>({ beer: 0, liquor: 0 })
+  const [webgl] = useState(hasWebGL)
   const [advancing, setAdvancing] = useState(false)
   const advanceTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -107,34 +130,57 @@ export default function App() {
     setAnswers({})
     setStep(0)
     setPhase('quiz')
-    setResultIndex(0)
+    setSideOverride(null)
+    setSideIndex({ beer: 0, liquor: 0 })
   }
 
   const handleSkipQuiz = () => {
     leaveShared()
     setAnswers({})
-    setResultIndex(0)
+    setSideOverride(null)
+    setSideIndex({ beer: 0, liquor: 0 })
     setPhase('results')
   }
 
-  const { ranked, alts, confidence } = useMemo(() => scoreBrands(answers), [answers])
-  const sharedBrand = shared ? ranked.find(r => r.brand.id === shared.brandId)?.brand : undefined
+  // Step 1: beer night or liquor night. Step 2: the best bottle on each side.
+  const sidePick = useMemo(() => pickSide(answers), [answers])
+  const sideResults = useMemo(
+    () => ({ beer: scoreSide(answers, 'beer'), liquor: scoreSide(answers, 'liquor') }),
+    [answers]
+  )
+  const sharedBrand = shared ? allBrands.find(b => b.id === shared.brandId) : undefined
+  const sharedSide  = sharedBrand ? sideOf(sharedBrand) : undefined
+  const naturalSide: Side = sharedSide ?? sidePick.side
+  const activeSide: Side  = sideOverride ?? naturalSide
+  const flipped     = activeSide !== naturalSide
+  const { ranked, alts, confidence } = sideResults[activeSide]
+  const showShared  = !!sharedBrand && activeSide === sharedSide
+
+  const flip = () => setSideOverride(activeSide === 'beer' ? 'liquor' : 'beer')
+
   const reroll = () => {
-    if (shared) {
-      // Leave the shared pick: the next result is the top match for the same answers,
-      // or the one after it when the shared pick was already the top match
-      const sharedIdx = ranked.findIndex(r => r.brand.id === shared.brandId)
+    if (showShared) {
+      // Leave the shared pick: the next result is the top match on this side for the same
+      // answers, or the one after it when the shared pick was already the top match
+      const sharedIdx = ranked.findIndex(r => r.brand.id === shared!.brandId)
       leaveShared()
-      setResultIndex(sharedIdx === 0 ? 1 % ranked.length : 0)
+      setSideOverride(activeSide)
+      setSideIndex(prev => ({ ...prev, [activeSide]: sharedIdx === 0 ? 1 % ranked.length : 0 }))
       return
     }
-    setResultIndex(i => (i + 1) % ranked.length)
+    setSideIndex(prev => ({ ...prev, [activeSide]: (prev[activeSide] + 1) % ranked.length }))
   }
-  const winner = sharedBrand ?? ranked[resultIndex]?.brand
+  const winner = showShared ? sharedBrand : ranked[sideIndex[activeSide] % ranked.length]?.brand
   const mixer  = useMemo(() => {
-    if (sharedBrand && shared?.mixer && sharedBrand.mixers.includes(shared.mixer)) return shared.mixer
+    if (showShared && sharedBrand && shared?.mixer && sharedBrand.mixers.includes(shared.mixer)) return shared.mixer
     return pickMixer(winner, answers)
-  }, [winner, answers, sharedBrand, shared])
+  }, [winner, answers, showShared, sharedBrand, shared])
+
+  const sideWhy = flipped
+    ? (activeSide === 'beer' ? 'Your call. Beer it is.' : 'Your call. Liquor it is.')
+    : showShared && sharedSide !== sidePick.side
+      ? 'This is the pick they shared.'
+      : sidePick.why
   const shownAlts = alts.filter(a => a.id !== winner?.id)
   const shareUrl  = winner ? buildShareUrl(winner.id, mixer, answers) : undefined
   const shareText = winner
@@ -152,6 +198,7 @@ export default function App() {
     <>
       {/* Dither background — full viewport, behind everything */}
       <div className="fixed inset-0 -z-10" aria-hidden="true">
+        {webgl && <BackgroundBoundary>
         <Dither
           waveColor={[1, 0.1411764705882353, 0.1411764705882353]}
           enableMouseInteraction={true}
@@ -162,6 +209,7 @@ export default function App() {
           waveSpeed={0.05}
           pixelSize={2}
         />
+        </BackgroundBoundary>}
       </div>
 
       {/* Thinking overlay — outside <main> so it covers full viewport incl. top gap */}
@@ -232,7 +280,17 @@ export default function App() {
           </>
         ) : phase === 'results' ? (
           <>
-            {shared && (
+            <div className="card text-center space-y-3">
+              <h2 className="text-4xl font-extrabold leading-tight">It's a {activeSide} night.</h2>
+              <p className="text-sm text-white/80">{sideWhy}</p>
+              <button
+                className="btn text-sm text-white bg-black/40 backdrop-blur-sm border border-white/20 hover:bg-black/60 transition-colors"
+                onClick={flip}
+              >
+                {activeSide === 'beer' ? 'Nah, liquor.' : 'Nah, beer.'}
+              </button>
+            </div>
+            {showShared && (
               <div className="card text-center space-y-3">
                 <p className="text-sm text-white/80">Someone shared their drink pick with you.</p>
                 <button className="btn btn-primary w-full text-base" onClick={retake}>

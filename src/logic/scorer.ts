@@ -214,18 +214,18 @@ function hasAnswers(a: Answers): boolean {
   return Object.values(a).some(v => v !== undefined && v !== '')
 }
 
-export function scoreBrands(answers: Answers): ScoreResult {
+function scorePool(pool: Brand[], answers: Answers): ScoreResult {
   let scored: (RankedBrand & { match: number })[]
 
   if (!hasAnswers(answers)) {
     // Skipped quiz: a fair shuffle, so every session is different
-    scored = brands.map(b => ({ brand: b, score: 0, maxScore: 0, match: 0 }))
+    scored = pool.map(b => ({ brand: b, score: 0, maxScore: 0, match: 0 }))
     for (let i = scored.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [scored[i], scored[j]] = [scored[j], scored[i]]
     }
   } else {
-    scored = brands.map(b => {
+    scored = pool.map(b => {
       const { score, maxScore } = scoreOne(b, answers)
       return { brand: b, score: score + popularity(b), maxScore, match: maxScore ? score / maxScore : 0 }
     })
@@ -262,6 +262,130 @@ export function scoreBrands(answers: Answers): ScoreResult {
   }
 
   return { winner, mixer, alts, confidence, ranked: scored.map(({ brand, score, maxScore }) => ({ brand, score, maxScore })) }
+}
+
+export function scoreBrands(answers: Answers): ScoreResult {
+  return scorePool(brands, answers)
+}
+
+// ── Beer night or liquor night ───────────────────────────────────────────────
+// Step 1 settles the side from the answers alone, using a fixed fit per answer, so the
+// number of bottles on a side never changes its odds. Step 2 picks the bottle within it.
+
+export type Side = 'beer' | 'liquor'
+
+export function sideOf(b: Brand): Side {
+  return b.category === 'beer' || b.category === 'cider' ? 'beer' : 'liquor'
+}
+
+type Fit = { beer: number; liquor: number }
+
+// How well each side fits each answer, 0 to 2 (research doc, Dec 2026):
+// Morning Consult 2026 (sports 53% beer, relaxing at home beer 43%, parties imported
+// beer 38% vs vodka 35%, nights out tequila 28%), CGA by NIQ (spirits lead US on-premise),
+// Holmes et al. 2023 (big nights out moved from beer to spirits), TrueView (beer and shots
+// rate poorly on dates), heatwave data (beer holds, spirits drop), Numerator (holiday
+// whisky and liqueurs), BMJ Open 2017 (spirits: energised, confident; beer: relaxed).
+const SIDE_FIT: Record<string, Record<string, Fit>> = {
+  occasion: {
+    'house party': { beer: 1.2, liquor: 1.0 },
+    'pre-game':    { beer: 0.7, liquor: 1.6 },
+    'game night':  { beer: 2.0, liquor: 0.5 },
+    'solo unwind': { beer: 1.5, liquor: 1.0 },
+    'date night':  { beer: 0.3, liquor: 1.8 },
+    'celebration': { beer: 0.5, liquor: 1.8 },
+  },
+  place: {
+    'home':           { beer: 1.6, liquor: 0.9 },
+    'bar':            { beer: 1.4, liquor: 1.1 },
+    'club':           { beer: 0.3, liquor: 2.0 },
+    'restaurant':     { beer: 0.8, liquor: 1.5 },
+    "friend's place": { beer: 1.5, liquor: 1.0 },
+    'outdoors':       { beer: 2.0, liquor: 0.6 },
+  },
+  weather: {
+    'hot':   { beer: 1.6, liquor: 0.7 },
+    'warm':  { beer: 1.3, liquor: 1.0 },
+    'cool':  { beer: 1.0, liquor: 1.1 },
+    'rainy': { beer: 1.1, liquor: 1.0 },
+    'cold':  { beer: 0.7, liquor: 1.4 },
+    'snowy': { beer: 0.7, liquor: 1.4 },
+  },
+  mood: {
+    'radiant':     { beer: 0.9, liquor: 1.3 },
+    'chill':       { beer: 1.7, liquor: 0.6 },
+    'spicy':       { beer: 0.5, liquor: 1.6 },
+    'savage':      { beer: 0.4, liquor: 1.8 },
+    'classy':      { beer: 0.4, liquor: 1.6 },
+    'adventurous': { beer: 0.8, liquor: 1.3 },
+    'melancholy':  { beer: 1.3, liquor: 1.0 },
+  },
+}
+
+// Place and occasion decide the most; weather the least
+const SIDE_WEIGHT: Record<ReasonDim, number> = { place: 1.5, occasion: 1.5, mood: 0.8, weather: 0.6 }
+
+export type SidePick = { side: Side; why: string; beer: number; liquor: number }
+
+const WHY_PHRASE: Record<ReasonDim, Record<string, string>> = {
+  occasion: {
+    'solo unwind': 'a quiet night in', 'date night': 'date night', 'house party': 'a house party',
+    'game night': 'game night', 'celebration': 'a celebration', 'pre-game': 'the pre-game',
+  },
+  place: {
+    'home': 'staying in', 'bar': 'the bar', 'club': 'the club', 'restaurant': 'dinner out',
+    "friend's place": "a friend's place", 'outdoors': 'being outside',
+  },
+  weather: {
+    'hot': 'the heat', 'warm': 'warm weather', 'cool': 'cool weather', 'cold': 'the cold',
+    'rainy': 'the rain', 'snowy': 'the snow',
+  },
+  mood: {
+    'radiant': 'a radiant mood', 'chill': 'a chill mood', 'spicy': 'a spicy mood', 'savage': 'savage energy',
+    'classy': 'a classy mood', 'adventurous': 'an adventurous mood', 'melancholy': 'a melancholy mood',
+  },
+}
+
+export function pickSide(a: Answers): SidePick {
+  let beer = 0
+  let liquor = 0
+  const pulls: { dim: ReasonDim; lean: number }[] = []
+  for (const dim of DIMS) {
+    const fit = a[dim] ? SIDE_FIT[dim][a[dim] as string] : undefined
+    if (!fit) continue
+    const w = SIDE_WEIGHT[dim]
+    beer += fit.beer * w
+    liquor += fit.liquor * w
+    pulls.push({ dim, lean: (fit.beer - fit.liquor) * w })
+  }
+
+  // Nothing to go on (everything skipped, or only "any" weather): a fair coin
+  if (!pulls.length) {
+    const side: Side = Math.random() < 0.5 ? 'beer' : 'liquor'
+    return { side, beer, liquor, why: `You skipped every question, so we flipped a coin. ${side === 'beer' ? 'Beer' : 'Liquor'} won.` }
+  }
+
+  const side: Side = liquor > beer ? 'liquor' : 'beer' // a dead heat goes to beer
+  if (Math.abs(beer - liquor) < 0.01) {
+    return { side, beer, liquor, why: 'Dead even on your answers, so beer gets the nod.' }
+  }
+
+  const sign = side === 'beer' ? 1 : -1
+  const reasons = pulls
+    .filter(p => p.lean * sign > 0)
+    .sort((x, y) => y.lean * sign - x.lean * sign)
+    .slice(0, 2)
+    .map(p => WHY_PHRASE[p.dim][a[p.dim] as string])
+  const what = side === 'beer' ? "That's beer." : "That's a liquor call."
+  const why = reasons.length === 2
+    ? `${capFirst(reasons[0])} and ${reasons[1]}. ${what}`
+    : `${capFirst(reasons[0])} tips it. ${what}`
+  return { side, beer, liquor, why }
+}
+
+/** Step 2: rank only the bottles on one side, with the same scoring as before. */
+export function scoreSide(answers: Answers, side: Side): ScoreResult {
+  return scorePool(brands.filter(b => sideOf(b) === side), answers)
 }
 
 // ── Explanation line: only says what actually matched ────────────────────────
