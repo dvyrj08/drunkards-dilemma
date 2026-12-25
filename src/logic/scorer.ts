@@ -8,10 +8,9 @@ const brands = brandsRaw as Brand[]
  * - Occasion, place, weather and mood boost the drink types people actually reach for
  *   in that situation (Morning Consult 2026, Holmes et al. 2023, BMJ Open 2017,
  *   YouGov 2026, Numerator, CGA by NIQ).
- * - Flavor, strength, budget and mixer are the person's taste: flavor matches real
- *   tasting notes, strength follows ABV, budget follows price tier, mixer filters.
+ * - Each bottle's own style tags add a smaller nudge, so bottles of the same type differ.
  * - A small popularity bonus from LCBO sales stops niche bottles winning on ties,
- *   and a small random nudge rotates near-ties.
+ *   and bottles that score close to the best are drawn at random, closer ones likelier.
  */
 
 // ── Drink types ───────────────────────────────────────────────────────────────
@@ -44,7 +43,6 @@ const EXTRA_TAGS: Record<string, DrinkKey[]> = {
   'high-west-double-rye': ['sipping'],
   'casamigos-anejo': ['sipping'],
   'diplomatico-reserva': ['sipping'],
-  'herradura-reposado': ['sipping'],
 }
 
 function tagsOf(b: Brand): DrinkKey[] {
@@ -65,26 +63,26 @@ const TOP_SELLERS = new Set(['smirnoff', 'crown-royal', 'captain-morgan-spiced',
 type Boost = Partial<Record<DrinkKey, number>>
 
 const OCCASION: Record<string, Boost> = {
-  'house party': { vodka: 2, beer: 2, tequila: 1, rum: 1 },
+  'house party': { vodka: 2, beer: 2, tequila: 1, rum: 1, cider: 1 },
   'pre-game':    { vodka: 2, tequila: 2, jager: 2, beer: 1, rum: 1 },
   'game night':  { beer: 2, whisky: 1, rum: 1 },
   'solo unwind': { beer: 2, whisky: 2, sipping: 2, cider: 1, cream: 1, gin: 1 },
   'date night':  { gin: 2, spritz: 2, sipping: 2, vodka: 1, whisky: 1, tequila: 1, rum: 1, liqueur: 1, beer: -1, cider: -1, jager: -1 },
-  'celebration': { tequila: 2, spritz: 2, vodka: 1, liqueur: 1, rum: 1 },
+  'celebration': { tequila: 2, spritz: 2, vodka: 1, liqueur: 1, rum: 1, mezcal: 1 },
 }
 
 const PLACE: Record<string, Boost> = {
   'home':           { beer: 2, whisky: 1, cider: 1, rum: 1, cream: 1 },
-  'bar':            { tequila: 2, whisky: 2, vodka: 1, beer: 1, gin: 1 },
+  'bar':            { tequila: 2, whisky: 2, vodka: 1, beer: 1, gin: 1, mezcal: 1 },
   'club':           { vodka: 2, tequila: 2, jager: 1, rum: 1 },
-  'restaurant':     { spritz: 2, gin: 2, sipping: 1, tequila: 1 },
+  'restaurant':     { spritz: 2, gin: 2, sipping: 1, tequila: 1, mezcal: 1 },
   "friend's place": { beer: 2, vodka: 2, rum: 1, cider: 1 },
   'outdoors':       { beer: 2, cider: 2, tequila: 1, lightRum: 1, spritz: 1, cream: -1, sipping: -1 },
 }
 
 const WEATHER: Record<string, Boost> = {
   'hot':   { beer: 2, spritz: 2, vodka: 2, lightRum: 2, cider: 2, tequila: 1, gin: 1, cream: -1, sipping: -1, whisky: -1 },
-  'warm':  { spritz: 2, beer: 2, vodka: 1, tequila: 1, gin: 1, rum: 1, cider: 1 },
+  'warm':  { spritz: 2, beer: 2, cider: 2, vodka: 1, tequila: 1, gin: 1, rum: 1 },
   'cool':  { whisky: 1, rum: 1, liqueur: 1 },
   'rainy': { whisky: 1, rum: 1, liqueur: 1 },
   'cold':  { whisky: 2, cream: 2, spicedRum: 1, liqueur: 1, sipping: 1 },
@@ -94,117 +92,102 @@ const WEATHER: Record<string, Boost> = {
 
 const MOOD: Record<string, Boost> = {
   'chill':       { beer: 2, sipping: 1, cider: 1 },
-  'melancholy':  { beer: 2, whisky: 1, cream: 1 },
+  'melancholy':  { beer: 1, whisky: 1, cream: 1, sipping: 1 },
   'savage':      { tequila: 2, mezcal: 2, jager: 2, vodka: 1 },
   'spicy':       { tequila: 2, mezcal: 2, spicedRum: 1, vodka: 1 },
-  'adventurous': { mezcal: 2, tequila: 2, gin: 1, jager: 1 },
-  'radiant':     { spritz: 2, vodka: 1, tequila: 1, gin: 1, lightRum: 1 },
+  'adventurous': { mezcal: 2, tequila: 1, gin: 1, jager: 1 },
+  'radiant':     { spritz: 2, vodka: 1, tequila: 1, gin: 1, lightRum: 1, cider: 1 },
   'classy':      { gin: 2, sipping: 2, whisky: 1, spritz: 1, tequila: 1 },
 }
 
 const WEIGHT = { occasion: 1.5, place: 1, weather: 1, mood: 1 }
 
-// Best positive fit plus worst negative fit, so stacked tags don't double count
+// Specialist bottles (sippers, spritz liqueurs, cream liqueurs) fit their own moments;
+// in a generic moment for their category they get half credit
+const SPECIALIST: DrinkKey[] = ['sipping', 'spritz', 'cream']
+
 function boostFor(b: Brand, table: Boost | undefined): number {
   if (!table) return 0
+  const special = (EXTRA_TAGS[b.id] ?? []).filter(t => SPECIALIST.includes(t))
+  const specialVals = special.map(t => table[t]).filter((v): v is number => v !== undefined)
+  if (specialVals.length) return Math.max(...specialVals)
+  // Best positive fit plus worst negative fit, so stacked tags don't double count
   const vals = tagsOf(b).map(t => table[t]).filter((v): v is number => v !== undefined)
   if (!vals.length) return 0
-  const pos = Math.max(0, ...vals)
-  const neg = Math.min(0, ...vals)
-  return pos + neg
+  const raw = Math.max(0, ...vals) + Math.min(0, ...vals)
+  return special.length && raw > 0 ? raw / 2 : raw
 }
 
-// ── Taste ────────────────────────────────────────────────────────────────────
+// ── Brand vibe: a smaller nudge from each bottle's own style tags ─────────────
 
-// Each flavor answer, as the words that appear in real tasting notes
-const FLAVOR_WORDS: Record<string, string[]> = {
-  'crisp/clean':      ['crisp', 'clean', 'neutral', 'light', 'dry', 'fresh', 'silky', 'cucumber'],
-  'citrusy':          ['citrus', 'orange', 'orange peel', 'zesty', 'citrus-friendly', 'lemon', 'grapefruit'],
-  'sweet':            ['sweet', 'caramel', 'toffee', 'cream', 'creamy', 'chocolate', 'cocoa', 'coconut', 'corn sweetness', 'almond', 'tropical fruit', 'coffee'],
-  'smoky':            ['smoke', 'peat smoke', 'iodine', 'seaweed', 'roasty'],
-  'herbal/botanical': ['herbal', 'botanical', 'juniper', 'juniper-forward', 'floral', 'rose', 'tea', 'mint', 'bitter', 'bitter-sweet', 'cucumber'],
-  'malty':            ['malty', 'bready', 'roasty'],
-  'oaky/vanilla':     ['oak', 'light oak', 'rich oak', 'vanilla', 'sherry', 'toffee', 'caramel'],
-  'spicy':            ['spice', 'pepper', 'rye spice', 'baking spice', 'light spice'],
+const VIBES: Record<string, Record<string, string[]>> = {
+  occasion: {
+    'house party': ['party', 'social', 'fun', 'casual'],
+    'pre-game':    ['party', 'late-night', 'edgy', 'club', 'fun'],
+    'game night':  ['game-day', 'casual', 'pub', 'social'],
+    'solo unwind': ['cozy', 'relaxed', 'sipping', 'smooth', 'laid-back', 'chill'],
+    'date night':  ['refined', 'elegant', 'classy', 'sophisticated', 'lux', 'evening', 'sleek'],
+    'celebration': ['celebratory', 'lux', 'party', 'premium', 'bright'],
+  },
+  place: {
+    'home':           ['cozy', 'approachable', 'easygoing', 'smooth'],
+    'bar':            ['classic', 'bold', 'cocktail-friendly', 'cocktail-forward'],
+    'club':           ['club', 'party', 'sleek', 'lux', 'trendy'],
+    'restaurant':     ['refined', 'elegant', 'aperitivo', 'classic', 'sophisticated'],
+    "friend's place": ['social', 'easygoing', 'casual', 'friendly'],
+    'outdoors':       ['beachy', 'sunny', 'refreshing', 'daytime', 'island', 'coastal', 'golden-hour'],
+  },
+  weather: {
+    'hot':   ['refreshing', 'beachy', 'sunny', 'light', 'crisp', 'spritz'],
+    'warm':  ['sunny', 'golden-hour', 'refreshing', 'bright', 'daytime'],
+    'cool':  ['evening', 'smooth'],
+    'rainy': ['cozy', 'evening'],
+    'cold':  ['warm', 'cozy', 'rich', 'dessert', 'dark'],
+    'snowy': ['warm', 'cozy', 'rich', 'dessert', 'dark'],
+  },
+  mood: {
+    'radiant':     ['bright', 'sunny', 'vibrant', 'colorful', 'fun', 'celebratory'],
+    'chill':       ['chill', 'laid-back', 'relaxed', 'easygoing', 'smooth'],
+    'spicy':       ['bold', 'edgy', 'dark'],
+    'savage':      ['bold', 'edgy', 'strong', 'party', 'dark'],
+    'classy':      ['classy', 'refined', 'elegant', 'lux', 'sophisticated', 'premium'],
+    'adventurous': ['adventurous', 'craft', 'quirky', 'acquired-taste', 'edgy'],
+    'melancholy':  ['cozy', 'dark', 'rich', 'sipping'],
+  },
 }
+const VIBE_POINTS = 0.3
 
-function flavorPoints(b: Brand, flavor: string): number {
-  const words = FLAVOR_WORDS[flavor] ?? []
-  const hits = b.flavorNotes.filter(n => words.includes(n.toLowerCase())).length
-  return hits >= 2 ? 3.5 : hits === 1 ? 2.5 : 0
-}
-
-// Strength follows the bottle's ABV, not a hand-set label
-function strengthPoints(b: Brand, strength: string): number {
-  const abv = b.abv
-  if (strength === 'light')  return abv <= 25 ? 3 : abv <= 38 ? 1.5 : abv <= 41 ? 0.5 : -1
-  if (strength === 'medium') return abv <= 25 ? -1 : abv <= 41 ? 2.5 : abv <= 45 ? 1.5 : 0
-  if (strength === 'strong') return abv >= 45 ? 3 : abv > 41 ? 2 : abv >= 38 ? 1 : abv <= 25 ? -2 : 0
-  return 0
-}
-
-const TIERS = ['budget', 'mid', 'premium'] as const
-function budgetPoints(b: Brand, budget: string): number {
-  const gap = Math.abs(TIERS.indexOf(b.priceTier) - TIERS.indexOf(budget as typeof TIERS[number]))
-  return gap === 0 ? 2.5 : gap === 1 ? 0.5 : -2
-}
-
-const mixerBuckets: Record<string, string[]> = {
-  bubbly: ['soda water', 'tonic', 'lemon-lime soda', 'ginger ale', 'ginger beer', 'prosecco', 'cream soda', 'energy drink', 'coconut water'],
-  citrus: ['lime juice', 'lemonade', 'orange juice', 'grapefruit soda', 'cranberry juice', 'sour mix', 'pineapple juice', 'apple juice'],
-  cola:   ['cola', 'cream soda'],
-  tonic:  ['tonic'],
-  ginger: ['ginger ale', 'ginger beer'],
-  none:   ['none', 'bitters', 'coffee', 'hot chocolate', 'milk', 'cream'],
-}
-
-function fitsMixer(b: Brand, mixerMood: string): boolean {
-  if (mixerMood === 'none') return true // anything can be had neat or on the rocks
-  const allowed = mixerBuckets[mixerMood] ?? []
-  return b.mixers.some(m => allowed.includes(m))
-}
-
-// "No mixer" suits sippers, not neutral vodka
-function neatPoints(b: Brand): number {
-  const tags = tagsOf(b)
-  if (tags.some(t => t === 'sipping' || t === 'whisky' || t === 'mezcal' || t === 'cream' || t === 'beer')) return 2
-  if (tags.includes('vodka')) return -1
-  return 0
+function vibeFor(b: Brand, dim: string, answer: string): number {
+  const wanted = VIBES[dim]?.[answer] ?? []
+  return b.vibeTags.some(v => wanted.includes(v.toLowerCase())) ? VIBE_POINTS : 0
 }
 
 // ── Scoring one bottle ───────────────────────────────────────────────────────
 
-type ReasonDim = 'occasion' | 'place' | 'weather' | 'mood' | 'flavor' | 'strength' | 'budget' | 'mixer'
+type ReasonDim = 'occasion' | 'place' | 'weather' | 'mood'
 export type Reason = { dim: ReasonDim; points: number }
+
+const TABLES: Record<ReasonDim, Record<string, Boost>> = { occasion: OCCASION, place: PLACE, weather: WEATHER, mood: MOOD }
+const DIMS: ReasonDim[] = ['occasion', 'place', 'weather', 'mood']
 
 export function scoreOne(b: Brand, a: Answers): { score: number; maxScore: number; reasons: Reason[] } {
   let score = 0
   let maxScore = 0
   const reasons: Reason[] = []
-  const add = (dim: ReasonDim, points: number, max: number) => {
+  for (const dim of DIMS) {
+    const answer = a[dim]
+    if (!answer || answer === 'any') continue
+    const points = boostFor(b, TABLES[dim][answer]) * WEIGHT[dim] + vibeFor(b, dim, answer)
     score += points
-    maxScore += max
+    maxScore += 2 * WEIGHT[dim] + VIBE_POINTS
     if (points > 0) reasons.push({ dim, points })
   }
-
-  if (a.occasion) add('occasion', boostFor(b, OCCASION[a.occasion]) * WEIGHT.occasion, 2 * WEIGHT.occasion)
-  if (a.place)    add('place', boostFor(b, PLACE[a.place]) * WEIGHT.place, 2 * WEIGHT.place)
-  if (a.weather && a.weather !== 'any') add('weather', boostFor(b, WEATHER[a.weather]) * WEIGHT.weather, 2 * WEIGHT.weather)
-  if (a.mood)     add('mood', boostFor(b, MOOD[a.mood]) * WEIGHT.mood, 2 * WEIGHT.mood)
-  if (a.flavor)   add('flavor', flavorPoints(b, a.flavor), 3.5)
-  if (a.strength) add('strength', strengthPoints(b, a.strength), 3)
-  if (a.budget)   add('budget', budgetPoints(b, a.budget), 2.5)
-  if (a.mixerMood) {
-    if (a.mixerMood === 'none') add('mixer', neatPoints(b), 2)
-    else if (fitsMixer(b, a.mixerMood)) reasons.push({ dim: 'mixer', points: 0.1 })
-  }
-
   return { score, maxScore, reasons }
 }
 
 function popularity(b: Brand): number {
-  const base = Math.max(...tagsOf(b).map(t => POPULARITY[t]))
-  return base + (TOP_SELLERS.has(b.id) ? 0.3 : 0)
+  const base = Math.max(...tagsOf(b).map(t => POPULARITY[t])) * 0.6
+  return base + (TOP_SELLERS.has(b.id) ? 0.2 : 0)
 }
 
 // ── Ranking ──────────────────────────────────────────────────────────────────
@@ -219,26 +202,19 @@ export type ScoreResult = {
 
 function rndFrom<T>(arr: T[]): T { return arr[Math.floor(Math.random() * arr.length)] }
 
-export function pickMixer(winner: Brand | undefined, answers: Answers): string {
+export function pickMixer(winner: Brand | undefined, _answers?: Answers): string {
   if (!winner?.mixers.length) return 'soda water'
-  if (answers.mixerMood) {
-    const allowed = mixerBuckets[answers.mixerMood] ?? []
-    const matching = winner.mixers.filter(m => allowed.includes(m))
-    return matching.length ? rndFrom(matching) : winner.mixers[0]
-  }
   return rndFrom(winner.mixers)
 }
+
+const NEAR_TIE = 1.5
+const TEMPERATURE = 0.5
 
 function hasAnswers(a: Answers): boolean {
   return Object.values(a).some(v => v !== undefined && v !== '')
 }
 
 export function scoreBrands(answers: Answers): ScoreResult {
-  // The chosen mixer is a filter; if nothing fits, fall back to every bottle
-  let pool = answers.mixerMood ? brands.filter(b => fitsMixer(b, answers.mixerMood!)) : brands
-  if (!pool.length) pool = brands
-  const poolIds = new Set(pool.map(b => b.id))
-
   let scored: (RankedBrand & { match: number })[]
 
   if (!hasAnswers(answers)) {
@@ -251,10 +227,20 @@ export function scoreBrands(answers: Answers): ScoreResult {
   } else {
     scored = brands.map(b => {
       const { score, maxScore } = scoreOne(b, answers)
-      const total = score + popularity(b) + Math.random() * 0.5 - (poolIds.has(b.id) ? 0 : 100)
-      return { brand: b, score: total, maxScore, match: maxScore ? score / maxScore : 0 }
+      return { brand: b, score: score + popularity(b), maxScore, match: maxScore ? score / maxScore : 0 }
     })
     scored.sort((x, y) => y.score - x.score)
+    // Near-ties rotate: bottles within NEAR_TIE of the best are drawn in a weighted random
+    // order (closer scores are likelier), so the same answers don't always give the same bottle
+    const best = scored[0].score
+    const near = scored.filter(x => x.score >= best - NEAR_TIE)
+    const rest = scored.filter(x => x.score < best - NEAR_TIE)
+    const gumbel = () => -Math.log(-Math.log(Math.random() || Number.MIN_VALUE))
+    const drawn = near
+      .map(x => ({ x, key: x.score + TEMPERATURE * gumbel() }))
+      .sort((a, b) => b.key - a.key)
+      .map(({ x }) => x)
+    scored = [...drawn, ...rest]
   }
 
   const top = scored[0]
@@ -301,19 +287,6 @@ const SITUATION_PHRASE: Record<string, Record<string, string>> = {
   },
 }
 
-const TASTE_PHRASE: Record<string, Record<string, string>> = {
-  flavor: {
-    'crisp/clean': 'crisp and clean', 'citrusy': 'citrusy', 'sweet': 'on the sweet side', 'smoky': 'smoky',
-    'herbal/botanical': 'herbal', 'malty': 'malty', 'oaky/vanilla': 'all oak and vanilla', 'spicy': 'spicy',
-  },
-  strength: { light: 'light', medium: 'a medium-strength pour', strong: 'strong' },
-  budget: { budget: 'easy on the wallet', mid: 'mid-priced', premium: 'proper premium' },
-  mixer: {
-    bubbly: 'good with bubbles', citrus: 'good with citrus', cola: 'good with cola', tonic: 'good with tonic',
-    ginger: 'good with ginger', none: 'good with no mixer at all',
-  },
-}
-
 function joinAnd(parts: string[]): string {
   if (parts.length <= 1) return parts.join('')
   return `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`
@@ -336,44 +309,26 @@ export function wittyRationale(ans: Answers, brand: Brand): string {
   const name = brand.displayName
   if (!hasAnswers(ans)) return rnd(SKIP_LINES(name))
 
-  const answerFor = (dim: ReasonDim) => (ans as Record<string, string | undefined>)[dim === 'mixer' ? 'mixerMood' : dim] ?? ''
   const { reasons } = scoreOne(brand, ans)
-  const byPoints = [...reasons].sort((x, y) => y.points - x.points)
-  const situation = byPoints
-    .filter(r => r.dim in SITUATION_PHRASE)
+  const situation = [...reasons]
+    .sort((x, y) => y.points - x.points)
     .slice(0, 2)
-    .map(r => SITUATION_PHRASE[r.dim][answerFor(r.dim)])
-    .filter(Boolean)
-  const taste = byPoints
-    .filter(r => r.dim in TASTE_PHRASE)
-    .slice(0, 2)
-    .map(r => TASTE_PHRASE[r.dim][answerFor(r.dim)])
+    .map(r => SITUATION_PHRASE[r.dim][ans[r.dim] ?? ''])
     .filter(Boolean)
 
-  let line: string
-  if (situation.length && taste.length) {
-    line = rnd([
-      `${name} fits ${joinAnd(situation)}, and it's ${joinAnd(taste)}.`,
-      `Made for ${joinAnd(situation)}. ${name} is ${joinAnd(taste)} too.`,
-      `${capFirst(joinAnd(situation))} ${situation.length > 1 ? 'call' : 'calls'} for ${name}, and it's ${joinAnd(taste)}.`,
-    ])
-  } else if (situation.length) {
-    line = rnd([
-      `${name} fits ${joinAnd(situation)}.`,
-      `Made for ${joinAnd(situation)}: ${name}.`,
-      `${capFirst(joinAnd(situation))} ${situation.length > 1 ? 'call' : 'calls'} for ${name}.`,
-    ])
-  } else if (taste.length) {
-    line = rnd([
-      `${name} is ${joinAnd(taste)}, which is what you asked for.`,
-      `${name} is ${joinAnd(taste)}. Exactly what you asked for.`,
-    ])
-  } else {
+  if (!situation.length) {
     return rnd([
       `Wildcard: ${name} doesn't match much of what you said, but it's a solid bottle.`,
       `Off-script pick. ${name} is a change of pace from your answers.`,
     ])
   }
+
+  const verb = situation.length > 1 ? 'call' : 'calls'
+  let line = rnd([
+    `${name} fits ${joinAnd(situation)}.`,
+    `Made for ${joinAnd(situation)}: ${name}.`,
+    `${capFirst(joinAnd(situation))} ${verb} for ${name}.`,
+  ])
 
   if (TOP_SELLERS.has(brand.id) && Math.random() < 0.5) {
     line += ` It's one of Ontario's best sellers for a reason.`

@@ -22,8 +22,4 @@ export type Answers = {
   place?: string;
   occasion?: string;
   weather?: string;
-  flavor?: string;
-  strength?: 'light'|'medium'|'strong';
-  budget?: 'budget'|'mid'|'premium';
-  mixerMood?: string; // e.g., bubbly, citrus, cola, tonic, ginger, none
 }

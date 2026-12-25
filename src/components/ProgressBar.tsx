@@ -3,11 +3,7 @@ import React from 'react'
 const MILESTONES = [
   'Warming up…',
   'Getting somewhere…',
-  'Dialing in…',
-  'Halfway there.',
-  'Narrowing it down…',
   'Almost got you.',
-  'Last stretch…',
   'Final call.',
 ]
 

@@ -91,7 +91,7 @@ function page({ path, title, description, body }) {
 <nav><a href="/drinks/">All drinks</a><a href="/">Take the quiz</a></nav>
 </header>
 ${body}
-<a class="cta" href="/">Not sure what to drink? Take the 8-question quiz</a>
+<a class="cta" href="/">Not sure what to drink? Take the 4-question quiz</a>
 <footer>Must be legal drinking age in your jurisdiction. Drink responsibly.</footer>
 </div>
 <script defer src="/dd/script.js" data-endpoint="/dd"></script>

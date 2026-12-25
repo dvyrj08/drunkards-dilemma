@@ -16,10 +16,6 @@ const steps = [
   { key: 'place',     title: 'Where are you?',          options: ['home','bar','club','restaurant',"friend's place",'outdoors'] },
   { key: 'occasion',  title: "What's the occasion?",    options: ['solo unwind','date night','house party','game night','celebration','pre-game'] },
   { key: 'weather',   title: 'Weather vibe?',           options: ['hot','warm','cool','cold','rainy','snowy','any'] },
-  { key: 'flavor',    title: 'Flavor lane?',            options: ['crisp/clean','citrusy','sweet','smoky','herbal/botanical','malty','oaky/vanilla','spicy'] },
-  { key: 'strength',  title: 'Strength target?',        options: ['light','medium','strong'] },
-  { key: 'budget',    title: 'Budget?',                 options: ['budget','mid','premium'] },
-  { key: 'mixerMood', title: 'Mixer mood?',             options: ['bubbly','citrus','cola','tonic','ginger','none'] },
 ] as const
 
 type StepKey = typeof steps[number]['key']

@@ -1,6 +1,6 @@
 import type { Answers } from '../types'
 
-const ANSWER_KEYS = ['mood', 'place', 'occasion', 'weather', 'flavor', 'strength', 'budget', 'mixerMood'] as const
+const ANSWER_KEYS = ['mood', 'place', 'occasion', 'weather'] as const
 
 export type SharedResult = { brandId: string; mixer?: string; answers: Answers }
 
