@@ -14,7 +14,7 @@ import { readSharedResult, buildShareUrl, clearSharedParams } from './lib/shareL
 import brandsRaw from './data/brands.json'
 
 const steps = [
-  { key: 'mood',      title: 'Mood right now?',        options: ['radiant','chill','spicy','savage','classy','adventurous','melancholy'] },
+  { key: 'mood',      title: 'Mood right now?',        options: ['chill','savage','adventurous','melancholy'] },
   { key: 'place',     title: 'Where are you?',          options: ['home','bar','club','restaurant',"friend's place",'outdoors'] },
   { key: 'occasion',  title: "What's the occasion?",    options: ['solo unwind','date night','house party','game night','celebration','pre-game'] },
   { key: 'weather',   title: 'Weather vibe?',           options: ['hot','warm','cool','cold','rainy','snowy','any'] },
