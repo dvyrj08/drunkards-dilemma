@@ -7,6 +7,7 @@ import FooterLegal from './components/FooterLegal'
 import QuickPick from './components/QuickPick'
 import DrinkDirectory from './components/DrinkDirectory'
 import type { Answers, Brand } from './types'
+import { optionsFor, dropContradictions } from './logic/combos'
 import { scoreSide, pickSide, sideOf, wittyRationale, pickMixer } from './logic/scorer'
 import type { Side } from './logic/scorer'
 import { readSharedResult, buildShareUrl, clearSharedParams } from './lib/shareLink'
@@ -64,7 +65,9 @@ export default function App() {
   const current = steps[step]
 
   const setAnswer = (key: StepKey, value?: string) =>
-    setAnswers(prev => ({ ...prev, [key]: value }))
+    setAnswers(prev => dropContradictions({ ...prev, [key]: value }))
+
+  const currentOptions = optionsFor(current.key, current.options as readonly string[], answers)
 
   const clearAdvanceTimer = () => {
     if (advanceTimer.current) {
@@ -112,7 +115,7 @@ export default function App() {
   }
 
   const randomize = () => {
-    const opts = current.options as readonly string[]
+    const opts = currentOptions
     setAnswer(current.key, opts[Math.floor(Math.random() * opts.length)])
   }
 
@@ -252,7 +255,7 @@ export default function App() {
             <div key={step} className="step-enter">
               <StepCard
                 title={current.title}
-                options={current.options as string[]}
+                options={currentOptions}
                 value={(answers as Record<string, string | undefined>)[current.key]}
                 onChange={v => handleAnswer(current.key, v)}
                 onRandomize={randomize}

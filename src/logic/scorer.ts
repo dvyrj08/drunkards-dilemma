@@ -362,7 +362,7 @@ export function pickSide(a: Answers): SidePick {
   // Nothing to go on (everything skipped, or only "any" weather): a fair coin
   if (!pulls.length) {
     const side: Side = Math.random() < 0.5 ? 'beer' : 'liquor'
-    return { side, beer, liquor, why: `You skipped every question, so we flipped a coin. ${side === 'beer' ? 'Beer' : 'Liquor'} won.` }
+    return { side, beer, liquor, why: `Nothing to go on, so we flipped a coin. ${side === 'beer' ? 'Beer' : 'Liquor'} won.` }
   }
 
   const side: Side = liquor > beer ? 'liquor' : 'beer' // a dead heat goes to beer
