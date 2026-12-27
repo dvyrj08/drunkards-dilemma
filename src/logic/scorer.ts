@@ -329,7 +329,7 @@ export type SidePick = { side: Side; why: string; beer: number; liquor: number }
 
 const WHY_PHRASE: Record<ReasonDim, Record<string, string>> = {
   occasion: {
-    'solo unwind': 'a quiet night in', 'date night': 'date night', 'house party': 'a house party',
+    'solo unwind': 'flying solo', 'date night': 'date night', 'house party': 'a house party',
     'game night': 'game night', 'celebration': 'a celebration', 'pre-game': 'the pre-game',
   },
   place: {
@@ -394,7 +394,7 @@ function rnd<T>(arr: T[]): T { return arr[Math.floor(Math.random() * arr.length)
 
 const SITUATION_PHRASE: Record<string, Record<string, string>> = {
   occasion: {
-    'solo unwind': 'a quiet night in', 'date night': 'date night', 'house party': 'a house party',
+    'solo unwind': 'a solo night', 'date night': 'date night', 'house party': 'a house party',
     'game night': 'game night', 'celebration': 'a celebration', 'pre-game': 'the pre-game',
   },
   place: {
