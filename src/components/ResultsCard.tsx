@@ -2,6 +2,8 @@ import React, { useState } from 'react'
 import type { Brand } from '../types'
 import ConvinceMe from './ConvinceMe'
 import DrinkRecipe from './DrinkRecipe'
+import { drinkName } from '../lib/serve.mjs'
+import { logoFile } from '../lib/logoFile'
 import CocktailChips from './CocktailChips'
 import BrandLogo from './BrandLogo'
 import { logoPropsFor } from '../lib/logoMap'
@@ -32,7 +34,7 @@ const catLabel: Partial<Record<NonNullable<Brand['category']>, string>> = {
 const STRONG_MATCH = 70
 
 export default function ResultsCard({
-  brand, mixer, rationale, onRetake, alts, confidence, onReroll, shareUrl, shareText
+  brand, mixer, rationale, onRetake, alts, confidence, onReroll, onPickAlt, shareUrl, shareText
 }: {
   brand?: Brand
   mixer: string
@@ -41,6 +43,7 @@ export default function ResultsCard({
   alts: Brand[]
   confidence: number
   onReroll: () => void
+  onPickAlt?: (id: string) => void
   shareUrl?: string
   shareText?: string
 }) {
@@ -77,7 +80,7 @@ export default function ResultsCard({
         {/* Your drink — full-serve hero line */}
         <div className="bg-white/6 rounded-xl px-4 py-3">
           <p className="text-xs text-white/50 uppercase tracking-widest mb-1">Your drink</p>
-          <p className="text-xl font-bold">{brand?.displayName ?? '—'} + {mixer}</p>
+          <p className="text-xl font-bold">{brand ? drinkName(brand, mixer) : '—'}</p>
         </div>
 
         {brand && <DrinkRecipe brand={brand} mixer={mixer} />}
@@ -93,10 +96,10 @@ export default function ResultsCard({
               {alts.map(a => {
                 const lp = logoPropsFor(a.id)
                 return (
-                  <span key={a.id} className="chip flex items-center gap-2">
+                  <button type="button" key={a.id} className="chip flex items-center gap-2 cursor-pointer" onClick={() => onPickAlt?.(a.id)}>
                     <BrandLogo {...lp} name={a.displayName} size={26} className="flex-shrink-0" />
                     {a.displayName}
-                  </span>
+                  </button>
                 )
               })}
             </div>
@@ -135,7 +138,7 @@ export default function ResultsCard({
           brand={brand}
           mixer={mixer}
           rationale={rationale}
-          logoSrc={`/logos/${brand.id}.png`}
+          logoSrc={logoFile(brand.id)}
         />
       )}
     </div>

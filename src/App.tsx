@@ -7,6 +7,7 @@ import FooterLegal from './components/FooterLegal'
 import QuickPick from './components/QuickPick'
 import DrinkDirectory from './components/DrinkDirectory'
 import type { Answers, Brand } from './types'
+import { drinkName } from './lib/serve.mjs'
 import { optionsFor, dropContradictions } from './logic/combos'
 import { scoreSide, pickSide, sideOf, wittyRationale, pickMixer } from './logic/scorer'
 import type { Side } from './logic/scorer'
@@ -62,6 +63,35 @@ export default function App() {
   const advanceTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const total   = steps.length
+
+  // The phone's back button moves back through the quiz, results and Browse
+  // instead of leaving the site. Each screen gets a history entry; Back restores it.
+  const view = useRef({ phase, step })
+  const restoring = useRef(false)
+  useEffect(() => {
+    window.history.replaceState({ dd: { phase, step } }, '')
+    const onPop = (e: PopStateEvent) => {
+      const v = e.state?.dd as { phase: Phase; step: number } | undefined
+      const next = v ?? { phase: 'quiz' as Phase, step: 0 }
+      if (next.phase === view.current.phase && next.step === view.current.step) return
+      restoring.current = true
+      clearAdvanceTimer()
+      setAdvancing(false)
+      setPhase(next.phase)
+      setStep(next.step)
+    }
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
+  useEffect(() => {
+    if (phase === 'thinking') return
+    const prev = view.current
+    view.current = { phase, step }
+    if (restoring.current) { restoring.current = false; return }
+    if (prev.phase === phase && prev.step === step) return
+    window.history.pushState({ dd: { phase, step } }, '')
+  }, [phase, step])
+
   const current = steps[step]
 
   const setAnswer = (key: StepKey, value?: string) =>
@@ -116,7 +146,7 @@ export default function App() {
 
   const randomize = () => {
     const opts = currentOptions
-    setAnswer(current.key, opts[Math.floor(Math.random() * opts.length)])
+    handleAnswer(current.key, opts[Math.floor(Math.random() * opts.length)])
   }
 
   const leaveShared = () => {
@@ -173,6 +203,14 @@ export default function App() {
     }
     setSideIndex(prev => ({ ...prev, [activeSide]: (prev[activeSide] + 1) % ranked.length }))
   }
+  // Tapping an alternative shows it as the result, on the same side
+  const pickAlt = (id: string) => {
+    const idx = ranked.findIndex(r => r.brand.id === id)
+    if (idx < 0) return
+    if (showShared) { leaveShared(); setSideOverride(activeSide) }
+    setSideIndex(prev => ({ ...prev, [activeSide]: idx }))
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
   const winner = showShared ? sharedBrand : ranked[sideIndex[activeSide] % ranked.length]?.brand
   const mixer  = useMemo(() => {
     if (showShared && sharedBrand && shared?.mixer && sharedBrand.mixers.includes(shared.mixer)) return shared.mixer
@@ -187,7 +225,7 @@ export default function App() {
   const shownAlts = alts.filter(a => a.id !== winner?.id)
   const shareUrl  = winner ? buildShareUrl(winner.id, mixer, answers) : undefined
   const shareText = winner
-    ? `Drunkard's Dilemma says I'm drinking ${winner.displayName} + ${mixer} tonight. What's yours?`
+    ? `Drunkard's Dilemma says I'm drinking ${drinkName(winner, mixer)} tonight. What's yours?`
     : undefined
 
   const rationale = useMemo(
@@ -247,7 +285,7 @@ export default function App() {
         </header>
 
         {phase === 'directory' ? (
-          <DrinkDirectory onBack={() => setPhase('quiz')} />
+          <DrinkDirectory onBack={() => window.history.back()} />
         ) : phase === 'quiz' ? (
           <>
             {step === 0 && <QuickPick onSkip={handleSkipQuiz} />}
@@ -274,11 +312,15 @@ export default function App() {
                   ← Back
                 </button>
               )}
-              {step === total - 1 && (
+              {step === total - 1 ? (
                 <button className="btn btn-primary flex-1 text-base" onClick={advance}>
                   See my drink →
                 </button>
-              )}
+              ) : (answers as Record<string, string | undefined>)[current.key] && !advancing ? (
+                <button className="btn btn-primary flex-1 text-base" onClick={advance}>
+                  Next →
+                </button>
+              ) : null}
             </div>
           </>
         ) : phase === 'results' ? (
@@ -309,6 +351,7 @@ export default function App() {
               confidence={confidence}
               onRetake={retake}
               onReroll={reroll}
+              onPickAlt={pickAlt}
               shareUrl={shareUrl}
               shareText={shareText}
             />

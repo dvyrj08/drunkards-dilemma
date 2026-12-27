@@ -25,16 +25,19 @@ export default function CocktailChips({ cocktails }: { cocktails: string[] }) {
           const isOpen = openChip === name
           const hasRecipe = !!recipes[name]
           return (
-            <span
+            <button
+              type="button"
               key={name}
-              className={`chip text-sm ${hasRecipe ? 'cursor-pointer select-none' : ''}`}
+              className={`chip text-sm ${hasRecipe ? 'cursor-pointer select-none' : 'cursor-default'}`}
               onClick={hasRecipe ? () => toggle(name) : undefined}
+              disabled={!hasRecipe}
+              aria-expanded={hasRecipe ? isOpen : undefined}
             >
               {name}
               {hasRecipe && (
                 <span className="ml-1 text-white/50">{isOpen ? '▾' : '▸'}</span>
               )}
-            </span>
+            </button>
           )
         })}
       </div>

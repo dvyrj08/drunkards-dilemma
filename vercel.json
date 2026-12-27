@@ -1,5 +1,15 @@
 {
   "rewrites": [
-    { "source": "/dd/:match*", "destination": "https://drunkards-dilemma.vercel.app/_vercel/insights/:match*" }
+    {
+      "source": "/dd/:match*",
+      "destination": "https://drunkards-dilemma.vercel.app/_vercel/insights/:match*"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/cocktail/irish-car-bomb/",
+      "destination": "/cocktail/irish-slammer/",
+      "permanent": true
+    }
   ]
 }

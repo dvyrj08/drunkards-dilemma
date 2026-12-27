@@ -3,7 +3,8 @@
 //   /cocktail/<slug>/     one page per cocktail recipe
 //   /drinks/              index of every brand and cocktail
 // and rewrites dist/sitemap.xml to list them all. Plain Node, no dependencies.
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
+import { serveLine, drinkName } from '../src/lib/serve.mjs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -13,6 +14,16 @@ const SITE = 'https://drunkards-dilemma.vercel.app'
 
 const brands = JSON.parse(readFileSync(join(root, 'src/data/brands.json'), 'utf8'))
 const recipes = JSON.parse(readFileSync(join(root, 'src/data/cocktailRecipes.json'), 'utf8'))
+const logoBg = JSON.parse(readFileSync(join(root, 'src/data/logoBg.json'), 'utf8'))
+
+// The logo file that exists for a brand, and the tile colour the app uses behind it
+// (many logos are white or see-through, so a white tile hides them)
+const logoSrc = id => {
+  for (const ext of ['png', 'jpeg', 'svg']) if (existsSync(join(root, 'public/logos', `${id}.${ext}`))) return `/logos/${id}.${ext}`
+  return '/logos/placeholder.svg'
+}
+const tile = id => logoBg[id] ?? 'hsl(215, 18%, 22%)'
+const MIXER_NAME = m => m === 'none' ? 'on its own' : m
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
 const slug = s => s.toLowerCase().replace(/&/g, ' and ').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
@@ -40,7 +51,7 @@ h1{font-size:34px;line-height:1.1;margin:0 0 12px}
 h2{font-size:22px;margin:32px 0 12px}
 .lead{color:#d4d9db;font-size:17px;margin:0 0 20px}
 .hero{display:flex;gap:18px;align-items:center;margin-bottom:8px}
-.hero img{width:84px;height:84px;object-fit:contain;background:#fff;border-radius:16px;padding:8px;flex:none}
+.hero img{width:84px;height:84px;object-fit:contain;border-radius:16px;padding:8px;flex:none}
 .facts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px;padding:0;list-style:none}
 .facts li{background:#1a2124;border-radius:999px;padding:6px 12px;font-size:14px;color:#e3e7e8}
 .card{background:#141a1c;border-radius:16px;padding:18px 20px;margin:0 0 12px}
@@ -122,13 +133,13 @@ for (const b of brands) {
   const notes = b.flavorNotes.slice(0, 3)
   const similar = brands.filter(o => o.id !== b.id && o.category === b.category).slice(0, 6)
   const title = `What to mix with ${b.displayName}: best mixers and cocktails`
-  const description = `Best mixers for ${b.displayName} (${list(b.mixers.slice(0, 3))}) plus ${b.cocktails.length} cocktail recipes, with ingredients and steps.`
+  const description = `${b.mixers.includes('none') ? `How to serve ${b.displayName}` : `Best mixers for ${b.displayName} (${list(b.mixers.slice(0, 3))})`} plus ${b.cocktails.length} cocktail recipes, with ingredients and steps.`
   const body = `
-<div class="hero"><img src="/logos/${esc(b.id)}.png" alt="${esc(b.displayName)} logo" /><h1>What to mix with ${esc(b.displayName)}</h1></div>
-<p class="lead">${esc(b.displayName)} is ${an(PRICE[b.priceTier])} ${esc(PRICE[b.priceTier])} ${esc(cat)} at ${esc(b.abv)}% ABV${notes.length ? `, with ${esc(list(notes))} notes` : ''}. It pours best with ${esc(list(b.mixers.slice(0, 2)))}.</p>
+<div class="hero"><img src="${esc(logoSrc(b.id))}" style="background:${esc(tile(b.id))}" alt="${esc(b.displayName)} logo" /><h1>What to mix with ${esc(b.displayName)}</h1></div>
+<p class="lead">${esc(b.displayName)} is ${an(PRICE[b.priceTier])} ${esc(PRICE[b.priceTier])} ${esc(cat)} at ${esc(b.abv)}% ABV${notes.length ? `, with ${esc(list(notes))} notes` : ''}. ${b.mixers.includes('none') ? `It is best ${b.category === 'beer' ? 'poured' : 'served'} on its own` : `It pours best with ${esc(list(b.mixers.slice(0, 2)))}`}.</p>
 <ul class="facts"><li>${esc(cat)}</li><li>${esc(b.abv)}% ABV</li><li>${esc(b.strength)}</li><li>${esc(PRICE[b.priceTier])}</li></ul>
 <h2>Best mixers for ${esc(b.displayName)}</h2>
-<ul class="mixers">${b.mixers.map(m => `<li><b>${esc(m)}</b><span>2 oz ${esc(b.displayName)} + ${esc(m)}, over ice</span></li>`).join('')}</ul>
+<ul class="mixers">${b.mixers.map(m => `<li><b>${esc(MIXER_NAME(m))}</b><span>${esc(serveLine(b, m))}</span></li>`).join('')}</ul>
 <h2>Cocktails to make with ${esc(b.displayName)}</h2>
 ${b.cocktails.map(c => recipeCard(c)).join('')}
 <h2>When it fits</h2>
@@ -169,6 +180,13 @@ ${Object.entries(byCat).sort(([a], [b]) => a.localeCompare(b)).map(([cat, bs]) =
 <ul class="links">${Object.keys(recipes).sort().map(c => `<li><a href="/cocktail/${slug(c)}/">${esc(c)}</a></li>`).join('')}</ul>
 `
 write('/drinks/', page({ path: '/drinks/', title: "All drinks and cocktail recipes | Drunkard's Dilemma", description: `Browse ${brands.length} bottles and ${Object.keys(recipes).length} cocktail recipes: what to mix with each, with ingredients and steps.`, body: indexBody }))
+
+// Branded 404: Vercel serves dist/404.html for any path that doesn't exist
+writeFileSync(join(dist, '404.html'), page({ path: '/404', title: "Page not found | Drunkard's Dilemma", description: "This page doesn't exist.", body: `
+<h1>Wrong turn.</h1>
+<p class="lead">That page doesn't exist. Maybe the link was cut off, or maybe it's been a long night.</p>
+<ul class="links"><li><a href="/">Take the quiz</a></li><li><a href="/drinks/">All drinks and cocktails</a></li></ul>
+` }).replace('<link rel="canonical" href="https://drunkards-dilemma.vercel.app/404" />', '<meta name="robots" content="noindex" />'))
 
 // Sitemap
 writeFileSync(join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>

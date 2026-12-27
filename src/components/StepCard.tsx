@@ -24,13 +24,13 @@ export default function StepCard({
         <h2 className="text-2xl font-extrabold leading-tight">{title}</h2>
         <div className="flex gap-3 shrink-0 pt-1">
           <button
-            className="text-xs text-white/35 hover:text-white/70 transition-colors"
+            className="text-sm text-white/70 hover:text-white transition-colors"
             onClick={onRandomize}
           >
             Random
           </button>
           <button
-            className="text-xs text-white/35 hover:text-white/70 transition-colors"
+            className="text-sm text-white/70 hover:text-white transition-colors"
             onClick={onSkip}
           >
             Skip →

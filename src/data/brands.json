@@ -1374,7 +1374,7 @@
     "cocktails": [
       "Black & Tan",
       "Guinness Float",
-      "Irish Car Bomb"
+      "Irish Slammer"
     ]
   },
   {
@@ -1480,7 +1480,7 @@
       "cold"
     ],
     "logo": "/logos/diplomatico.svg",
-    "abv": 47,
+    "abv": 40,
     "cocktails": [
       "Rum Old Fashioned",
       "El Presidente",
@@ -1699,7 +1699,7 @@
     "logo": "/logos/wild-turkey-101.svg",
     "abv": 50.5,
     "cocktails": [
-      "Rye Manhattan",
+      "Classic Manhattan",
       "Wild Turkey Sour",
       "Kentucky Buck"
     ]

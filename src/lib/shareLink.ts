@@ -41,5 +41,5 @@ export function readSharedResult(
 
 /** Drops the shared-result params so a retake starts clean. replaceState adds no pageview. */
 export function clearSharedParams(): void {
-  if (window.location.search) window.history.replaceState(null, '', window.location.pathname)
+  if (window.location.search) window.history.replaceState(window.history.state, '', window.location.pathname)
 }

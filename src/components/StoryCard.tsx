@@ -55,7 +55,7 @@ export default function StoryCard({ brand, mixer, rationale, logoSrc }: StoryCar
             rgba(220,36,36,.04) 3px, rgba(220,36,36,.04) 4px
           )
         `,
-        background: '#0a0808',
+        backgroundColor: '#0a0808',
       }}/>
 
       {/* Category color wash — top half */}
@@ -119,7 +119,7 @@ export default function StoryCard({ brand, mixer, rationale, logoSrc }: StoryCar
             fontSize: 40, fontWeight: 600,
             color: 'rgba(220,36,36,.9)', marginBottom: 36,
           }}>
-            + {mixer}
+            {mixer === 'none' ? 'on its own' : /^orange (peel|twist)$/.test(mixer) ? `with an ${mixer}` : `+ ${mixer}`}
           </div>
 
           {/* Rationale */}
