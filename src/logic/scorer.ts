@@ -18,6 +18,7 @@ const brands = brandsRaw as Brand[]
 type DrinkKey =
   | 'whisky' | 'vodka' | 'gin' | 'rum' | 'tequila' | 'mezcal' | 'liqueur' | 'beer' | 'cider'
   | 'spritz' | 'cream' | 'lightRum' | 'spicedRum' | 'sipping' | 'jager'
+  | 'stout' | 'lightBeer' | 'mexLager' | 'premLager'
 
 const GROUP: Record<Brand['category'], DrinkKey> = {
   whiskey: 'whisky', tennessee: 'whisky', bourbon: 'whisky', scotch: 'whisky',
@@ -43,6 +44,11 @@ const EXTRA_TAGS: Record<string, DrinkKey[]> = {
   'high-west-double-rye': ['sipping'],
   'casamigos-anejo': ['sipping'],
   'diplomatico-reserva': ['sipping'],
+  // Beer styles, so the beers don't all score the same
+  'guinness-draught': ['stout'],
+  'bud-light': ['lightBeer'],
+  'corona-extra': ['mexLager'],
+  'heineken': ['premLager'],
 }
 
 function tagsOf(b: Brand): DrinkKey[] {
@@ -54,6 +60,7 @@ const POPULARITY: Record<DrinkKey, number> = {
   whisky: 1, beer: 0.8, vodka: 0.75, liqueur: 0.4, cider: 0.4, rum: 0.35, tequila: 0.35,
   gin: 0.2, mezcal: 0.1,
   spritz: 0, cream: 0, lightRum: 0, spicedRum: 0, sipping: 0, jager: 0,
+  stout: 0, lightBeer: 0, mexLager: 0, premLager: 0,
 }
 // LCBO top sellers by net sales, Jun–Oct 2025
 const TOP_SELLERS = new Set(['smirnoff', 'crown-royal', 'captain-morgan-spiced', 'absolut', 'corona-extra', 'heineken'])
@@ -63,39 +70,39 @@ const TOP_SELLERS = new Set(['smirnoff', 'crown-royal', 'captain-morgan-spiced',
 type Boost = Partial<Record<DrinkKey, number>>
 
 const OCCASION: Record<string, Boost> = {
-  'house party': { vodka: 2, beer: 2, tequila: 1, rum: 1, cider: 1 },
-  'pre-game':    { vodka: 2, tequila: 2, jager: 2, beer: 1, rum: 1 },
+  'house party': { lightBeer: 2, vodka: 2, beer: 2, tequila: 1, rum: 1, cider: 1 },
+  'pre-game':    { lightBeer: 2, vodka: 2, tequila: 2, jager: 2, beer: 1, rum: 1 },
   'game night':  { beer: 2, whisky: 1, rum: 1 },
-  'solo unwind': { beer: 2, whisky: 2, sipping: 2, cider: 1, cream: 1, gin: 1 },
-  'date night':  { gin: 2, spritz: 2, sipping: 2, vodka: 1, whisky: 1, tequila: 1, rum: 1, liqueur: 1, beer: -1, cider: -1, jager: -1 },
-  'celebration': { tequila: 2, spritz: 2, vodka: 1, liqueur: 1, rum: 1, mezcal: 1 },
+  'solo unwind': { stout: 2, lightBeer: -1, beer: 2, whisky: 2, sipping: 2, cider: 1, cream: 1, gin: 1 },
+  'date night':  { premLager: 1, gin: 2, spritz: 2, sipping: 2, vodka: 1, whisky: 1, tequila: 1, rum: 1, liqueur: 1, beer: -1, cider: -1, jager: -1 },
+  'celebration': { mexLager: 1, premLager: 1, tequila: 2, spritz: 2, vodka: 1, liqueur: 1, rum: 1, mezcal: 1 },
 }
 
 const PLACE: Record<string, Boost> = {
   'home':           { beer: 2, whisky: 1, cider: 1, rum: 1, cream: 1 },
-  'bar':            { tequila: 2, whisky: 2, vodka: 1, beer: 1, gin: 1, mezcal: 1 },
-  'club':           { vodka: 2, tequila: 2, jager: 1, rum: 1 },
-  'restaurant':     { spritz: 2, gin: 2, sipping: 1, tequila: 1, mezcal: 1 },
+  'bar':            { stout: 2, premLager: 2, tequila: 2, whisky: 2, vodka: 1, beer: 1, gin: 1, mezcal: 1 },
+  'club':           { mexLager: 1, vodka: 2, tequila: 2, jager: 1, rum: 1 },
+  'restaurant':     { premLager: 1, stout: 1, spritz: 2, gin: 2, sipping: 1, tequila: 1, mezcal: 1 },
   "friend's place": { beer: 2, vodka: 2, rum: 1, cider: 1 },
-  'outdoors':       { beer: 2, cider: 2, tequila: 1, lightRum: 1, spritz: 1, cream: -1, sipping: -1 },
+  'outdoors':       { stout: -1, beer: 2, cider: 2, tequila: 1, lightRum: 1, spritz: 1, cream: -1, sipping: -1 },
 }
 
 const WEATHER: Record<string, Boost> = {
-  'hot':   { beer: 2, spritz: 2, vodka: 2, lightRum: 2, cider: 2, tequila: 1, gin: 1, cream: -1, sipping: -1, whisky: -1 },
-  'warm':  { spritz: 2, beer: 2, cider: 2, vodka: 1, tequila: 1, gin: 1, rum: 1 },
-  'cool':  { whisky: 1, rum: 1, liqueur: 1 },
-  'rainy': { whisky: 1, rum: 1, liqueur: 1 },
-  'cold':  { whisky: 2, cream: 2, spicedRum: 1, liqueur: 1, sipping: 1 },
-  'snowy': { whisky: 2, cream: 2, spicedRum: 1, liqueur: 1, sipping: 1 },
+  'hot':   { stout: -1, beer: 2, spritz: 2, vodka: 2, lightRum: 2, cider: 2, tequila: 1, gin: 1, cream: -1, sipping: -1, whisky: -1 },
+  'warm':  { stout: -1, spritz: 2, beer: 2, cider: 2, vodka: 1, tequila: 1, gin: 1, rum: 1 },
+  'cool':  { stout: 1, premLager: 1, whisky: 1, rum: 1, liqueur: 1 },
+  'rainy': { stout: 2, whisky: 1, rum: 1, liqueur: 1 },
+  'cold':  { stout: 2, mexLager: -1, lightBeer: -1, whisky: 2, cream: 2, spicedRum: 1, liqueur: 1, sipping: 1 },
+  'snowy': { stout: 2, mexLager: -1, lightBeer: -1, whisky: 2, cream: 2, spicedRum: 1, liqueur: 1, sipping: 1 },
   'any':   {},
 }
 
 const MOOD: Record<string, Boost> = {
   'chill':       { beer: 2, sipping: 1, cider: 1 },
-  'melancholy':  { beer: 1, whisky: 1, cream: 1, sipping: 1 },
-  'savage':      { tequila: 2, mezcal: 2, jager: 2, vodka: 1 },
+  'melancholy':  { stout: 2, beer: 1, whisky: 1, cream: 1, sipping: 1 },
+  'savage':      { lightBeer: 1, tequila: 2, mezcal: 2, jager: 2, vodka: 1 },
   'spicy':       { tequila: 2, mezcal: 2, spicedRum: 1, vodka: 1 },
-  'adventurous': { mezcal: 2, tequila: 1, gin: 1, jager: 1 },
+  'adventurous': { stout: 1, mezcal: 2, tequila: 1, gin: 1, jager: 1 },
   'radiant':     { spritz: 2, vodka: 1, tequila: 1, gin: 1, lightRum: 1, cider: 1 },
   'classy':      { gin: 2, sipping: 2, whisky: 1, spritz: 1, tequila: 1 },
 }
@@ -188,6 +195,31 @@ export function scoreOne(b: Brand, a: Answers): { score: number; maxScore: numbe
 function popularity(b: Brand): number {
   const base = Math.max(...tagsOf(b).map(t => POPULARITY[t])) * 0.6
   return base + (TOP_SELLERS.has(b.id) ? 0.2 : 0)
+}
+
+// ── Try another order ────────────────────────────────────────────────────────
+// Walks down the matches for these answers, best first, but doesn't serve the same
+// kind of bottle twice in a row when a close-scoring different kind is available,
+// so five whiskeys don't come up back to back. Every bottle appears once.
+const FAMILY: Record<Brand['category'], string> = {
+  whiskey: 'whisky', tennessee: 'whisky', bourbon: 'whisky', scotch: 'whisky',
+  vodka: 'vodka', gin: 'gin', rum: 'rum', tequila: 'agave', mezcal: 'agave',
+  liqueur: 'liqueur', beer: 'beer', cider: 'cider',
+}
+const VARIETY_GAP = 2
+
+export function tryOrder(ranked: RankedBrand[]): RankedBrand[] {
+  if (ranked.length < 3) return ranked
+  const left = ranked.slice(1)
+  const out = [ranked[0]]
+  while (left.length) {
+    const lastFam = FAMILY[out[out.length - 1].brand.category]
+    const best = left[0].score
+    let i = left.findIndex(r => FAMILY[r.brand.category] !== lastFam && r.score >= best - VARIETY_GAP)
+    if (i < 0) i = 0
+    out.push(left.splice(i, 1)[0])
+  }
+  return out
 }
 
 // ── Ranking ──────────────────────────────────────────────────────────────────

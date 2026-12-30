@@ -9,7 +9,7 @@ import DrinkDirectory from './components/DrinkDirectory'
 import type { Answers, Brand } from './types'
 import { drinkName } from './lib/serve.mjs'
 import { optionsFor, dropContradictions } from './logic/combos'
-import { scoreSide, pickSide, sideOf, wittyRationale, pickMixer } from './logic/scorer'
+import { tryOrder, scoreSide, pickSide, sideOf, wittyRationale, pickMixer } from './logic/scorer'
 import type { Side } from './logic/scorer'
 import { readSharedResult, buildShareUrl, clearSharedParams } from './lib/shareLink'
 import brandsRaw from './data/brands.json'
@@ -186,7 +186,9 @@ export default function App() {
   const naturalSide: Side = sharedSide ?? sidePick.side
   const activeSide: Side  = sideOverride ?? naturalSide
   const flipped     = activeSide !== naturalSide
-  const { ranked, alts, confidence } = sideResults[activeSide]
+  const { ranked: matches, alts, confidence } = sideResults[activeSide]
+  // Try another walks this list: best match first, then varied next-best matches, no repeats
+  const ranked = useMemo(() => tryOrder(matches), [matches])
   const showShared  = !!sharedBrand && activeSide === sharedSide
 
   const flip = () => setSideOverride(activeSide === 'beer' ? 'liquor' : 'beer')
