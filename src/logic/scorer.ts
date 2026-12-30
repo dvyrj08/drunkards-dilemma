@@ -73,25 +73,25 @@ const OCCASION: Record<string, Boost> = {
   'house party': { lightBeer: 2, vodka: 2, beer: 2, tequila: 1, rum: 1, cider: 1 },
   'pre-game':    { lightBeer: 2, vodka: 2, tequila: 2, jager: 2, beer: 1, rum: 1 },
   'game night':  { beer: 2, whisky: 1, rum: 1 },
-  'solo unwind': { stout: 2, lightBeer: -1, beer: 2, whisky: 2, sipping: 2, cider: 1, cream: 1, gin: 1 },
+  'solo unwind': { stout: 1, lightBeer: -1, beer: 2, whisky: 2, sipping: 2, cider: 1, cream: 1, gin: 1 },
   'date night':  { premLager: 1, gin: 2, spritz: 2, sipping: 2, vodka: 1, whisky: 1, tequila: 1, rum: 1, liqueur: 1, beer: -1, cider: -1, jager: -1 },
   'celebration': { mexLager: 1, premLager: 1, tequila: 2, spritz: 2, vodka: 1, liqueur: 1, rum: 1, mezcal: 1 },
 }
 
 const PLACE: Record<string, Boost> = {
   'home':           { beer: 2, whisky: 1, cider: 1, rum: 1, cream: 1 },
-  'bar':            { stout: 2, premLager: 2, tequila: 2, whisky: 2, vodka: 1, beer: 1, gin: 1, mezcal: 1 },
+  'bar':            { stout: 1, premLager: 2, tequila: 2, whisky: 2, vodka: 1, beer: 1, gin: 1, mezcal: 1 },
   'club':           { mexLager: 1, vodka: 2, tequila: 2, jager: 1, rum: 1 },
-  'restaurant':     { premLager: 1, stout: 1, spritz: 2, gin: 2, sipping: 1, tequila: 1, mezcal: 1 },
+  'restaurant':     { premLager: 1, spritz: 2, gin: 2, sipping: 1, tequila: 1, mezcal: 1 },
   "friend's place": { beer: 2, vodka: 2, rum: 1, cider: 1 },
   'outdoors':       { stout: -1, beer: 2, cider: 2, tequila: 1, lightRum: 1, spritz: 1, cream: -1, sipping: -1 },
 }
 
 const WEATHER: Record<string, Boost> = {
-  'hot':   { stout: -1, beer: 2, spritz: 2, vodka: 2, lightRum: 2, cider: 2, tequila: 1, gin: 1, cream: -1, sipping: -1, whisky: -1 },
-  'warm':  { stout: -1, spritz: 2, beer: 2, cider: 2, vodka: 1, tequila: 1, gin: 1, rum: 1 },
-  'cool':  { stout: 1, premLager: 1, whisky: 1, rum: 1, liqueur: 1 },
-  'rainy': { stout: 2, whisky: 1, rum: 1, liqueur: 1 },
+  'hot':   { stout: -1, lightBeer: 2, mexLager: 2, beer: 2, spritz: 2, vodka: 2, lightRum: 2, cider: 2, tequila: 1, gin: 1, cream: -1, sipping: -1, whisky: -1 },
+  'warm':  { stout: -1, mexLager: 2, spritz: 2, beer: 2, cider: 2, vodka: 1, tequila: 1, gin: 1, rum: 1 },
+  'cool':  { premLager: 1, whisky: 1, rum: 1, liqueur: 1 },
+  'rainy': { stout: 1, whisky: 1, rum: 1, liqueur: 1 },
   'cold':  { stout: 2, mexLager: -1, lightBeer: -1, whisky: 2, cream: 2, spicedRum: 1, liqueur: 1, sipping: 1 },
   'snowy': { stout: 2, mexLager: -1, lightBeer: -1, whisky: 2, cream: 2, spicedRum: 1, liqueur: 1, sipping: 1 },
   'any':   {},
@@ -99,7 +99,7 @@ const WEATHER: Record<string, Boost> = {
 
 const MOOD: Record<string, Boost> = {
   'chill':       { beer: 2, sipping: 1, cider: 1 },
-  'melancholy':  { stout: 2, beer: 1, whisky: 1, cream: 1, sipping: 1 },
+  'melancholy':  { stout: 1, beer: 1, whisky: 1, cream: 1, sipping: 1 },
   'savage':      { lightBeer: 1, tequila: 2, mezcal: 2, jager: 2, vodka: 1 },
   'spicy':       { tequila: 2, mezcal: 2, spicedRum: 1, vodka: 1 },
   'adventurous': { stout: 1, mezcal: 2, tequila: 1, gin: 1, jager: 1 },
