@@ -133,15 +133,15 @@ for (const b of brands) {
   const notes = b.flavorNotes.slice(0, 3)
   const similar = brands.filter(o => o.id !== b.id && o.category === b.category).slice(0, 6)
   const title = `What to mix with ${b.displayName}: best mixers and cocktails`
-  const description = `${b.mixers.includes('none') ? `How to serve ${b.displayName}` : `Best mixers for ${b.displayName} (${list(b.mixers.slice(0, 3))})`} plus ${b.cocktails.length} cocktail recipes, with ingredients and steps.`
+  const description = `${b.mixers.includes('none') ? `How to serve ${b.displayName}` : `Best mixers for ${b.displayName} (${list(b.mixers.slice(0, 3))})`} ${b.cocktails.length ? `plus ${b.cocktails.length} cocktail recipes, with ingredients and steps` : 'with how to pour it'}.`
   const body = `
 <div class="hero"><img src="${esc(logoSrc(b.id))}" style="background:${esc(tile(b.id))}" alt="${esc(b.displayName)} logo" /><h1>What to mix with ${esc(b.displayName)}</h1></div>
 <p class="lead">${esc(b.displayName)} is ${an(PRICE[b.priceTier])} ${esc(PRICE[b.priceTier])} ${esc(cat)} at ${esc(b.abv)}% ABV${notes.length ? `, with ${esc(list(notes))} notes` : ''}. ${b.mixers.includes('none') ? `It is best ${b.category === 'beer' ? 'poured' : 'served'} on its own` : `It pours best with ${esc(list(b.mixers.slice(0, 2)))}`}.</p>
 <ul class="facts"><li>${esc(cat)}</li><li>${esc(b.abv)}% ABV</li><li>${esc(b.strength)}</li><li>${esc(PRICE[b.priceTier])}</li></ul>
 <h2>Best mixers for ${esc(b.displayName)}</h2>
 <ul class="mixers">${b.mixers.map(m => `<li><b>${esc(MIXER_NAME(m))}</b><span>${esc(serveLine(b, m))}</span></li>`).join('')}</ul>
-<h2>Cocktails to make with ${esc(b.displayName)}</h2>
-${b.cocktails.map(c => recipeCard(c)).join('')}
+${b.cocktails.length ? `<h2>Cocktails to make with ${esc(b.displayName)}</h2>
+${b.cocktails.map(c => recipeCard(c)).join('')}` : ''}
 <h2>When it fits</h2>
 <p class="lead">Good for ${esc(list(b.occasions))}${b.weatherFits.filter(w => w !== 'any').length ? `, in ${esc(list(b.weatherFits.filter(w => w !== 'any')))} weather` : ''}.</p>
 ${similar.length ? `<h2>Other ${esc(cat)} to try</h2><ul class="links">${similar.map(o => `<li><a href="/mix/${esc(o.id)}/">${esc(o.displayName)}</a></li>`).join('')}</ul>` : ''}

@@ -281,7 +281,7 @@ export default function App() {
               <span>.</span><span>.</span><span>.</span>
             </span>
           </div>
-          <div className="text-xs text-white/30">Matching your answers to 58 brands</div>
+          <div className="text-xs text-white/30">Matching your answers to 77 brands</div>
         </div>
       )}
 

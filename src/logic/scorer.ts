@@ -18,7 +18,7 @@ const brands = brandsRaw as Brand[]
 type DrinkKey =
   | 'whisky' | 'vodka' | 'gin' | 'rum' | 'tequila' | 'mezcal' | 'liqueur' | 'beer' | 'cider'
   | 'spritz' | 'cream' | 'lightRum' | 'spicedRum' | 'sipping' | 'jager'
-  | 'stout' | 'lightBeer' | 'mexLager' | 'premLager'
+  | 'stout' | 'lightBeer' | 'mexLager' | 'premLager' | 'domLager' | 'wheat' | 'ipa' | 'abbey'
 
 const GROUP: Record<Brand['category'], DrinkKey> = {
   whiskey: 'whisky', tennessee: 'whisky', bourbon: 'whisky', scotch: 'whisky',
@@ -49,6 +49,23 @@ const EXTRA_TAGS: Record<string, DrinkKey[]> = {
   'bud-light': ['lightBeer'],
   'corona-extra': ['mexLager'],
   'heineken': ['premLager'],
+  'budweiser': ['domLager'],
+  'molson-canadian': ['domLager'],
+  'labatt-blue': ['domLager'],
+  'coors-light': ['lightBeer'],
+  'michelob-ultra': ['lightBeer'],
+  'stella-artois': ['premLager'],
+  'peroni': ['premLager'],
+  'pilsner-urquell': ['premLager'],
+  'steam-whistle': ['premLager'],
+  'modelo-especial': ['mexLager'],
+  'hoegaarden': ['wheat'],
+  'blue-moon': ['wheat'],
+  'sierra-nevada-pale': ['ipa'],
+  'lagunitas-ipa': ['ipa'],
+  'goose-island-ipa': ['ipa'],
+  'mad-tom-ipa': ['ipa'],
+  'leffe-blonde': ['abbey'],
 }
 
 function tagsOf(b: Brand): DrinkKey[] {
@@ -57,10 +74,10 @@ function tagsOf(b: Brand): DrinkKey[] {
 
 // LCBO spirits sales share (Q2 FY25-26) and Statistics Canada category share, scaled 0–1
 const POPULARITY: Record<DrinkKey, number> = {
-  whisky: 1, beer: 0.8, vodka: 0.75, liqueur: 0.4, cider: 0.4, rum: 0.35, tequila: 0.35,
+  whisky: 1, beer: 0.8, vodka: 0.75, liqueur: 0.4, cider: 0.65, rum: 0.35, tequila: 0.35,
   gin: 0.2, mezcal: 0.1,
   spritz: 0, cream: 0, lightRum: 0, spicedRum: 0, sipping: 0, jager: 0,
-  stout: 0, lightBeer: 0, mexLager: 0, premLager: 0,
+  stout: 0, lightBeer: 0, mexLager: 0, premLager: 0, domLager: 0, wheat: 0, ipa: 0, abbey: 0,
 }
 // LCBO top sellers by net sales, Jun–Oct 2025
 const TOP_SELLERS = new Set(['smirnoff', 'crown-royal', 'captain-morgan-spiced', 'absolut', 'corona-extra', 'heineken'])
@@ -70,39 +87,39 @@ const TOP_SELLERS = new Set(['smirnoff', 'crown-royal', 'captain-morgan-spiced',
 type Boost = Partial<Record<DrinkKey, number>>
 
 const OCCASION: Record<string, Boost> = {
-  'house party': { lightBeer: 2, vodka: 2, beer: 2, tequila: 1, rum: 1, cider: 1 },
-  'pre-game':    { lightBeer: 2, vodka: 2, tequila: 2, jager: 2, beer: 1, rum: 1 },
-  'game night':  { beer: 2, whisky: 1, rum: 1 },
-  'solo unwind': { stout: 1, lightBeer: -1, beer: 2, whisky: 2, sipping: 2, cider: 1, cream: 1, gin: 1 },
-  'date night':  { premLager: 1, gin: 2, spritz: 2, sipping: 2, vodka: 1, whisky: 1, tequila: 1, rum: 1, liqueur: 1, beer: -1, cider: -1, jager: -1 },
-  'celebration': { mexLager: 1, premLager: 1, tequila: 2, spritz: 2, vodka: 1, liqueur: 1, rum: 1, mezcal: 1 },
+  'house party': { domLager: 2, lightBeer: 2, vodka: 2, beer: 2, tequila: 1, rum: 1, cider: 1 },
+  'pre-game':    { domLager: 2, lightBeer: 2, vodka: 2, tequila: 2, jager: 2, beer: 1, rum: 1 },
+  'game night':  { ipa: 1, domLager: 2, beer: 2, whisky: 1, rum: 1 },
+  'solo unwind': { stout: 1, ipa: 1, abbey: 2, lightBeer: -1, beer: 2, whisky: 2, sipping: 2, cider: 1, cream: 1, gin: 1 },
+  'date night':  { premLager: 1, wheat: 1, abbey: 1, gin: 2, spritz: 2, sipping: 2, vodka: 1, whisky: 1, tequila: 1, rum: 1, liqueur: 1, beer: -1, cider: -1, jager: -1 },
+  'celebration': { mexLager: 1, premLager: 1, wheat: 1, cider: 1, tequila: 2, spritz: 2, vodka: 1, liqueur: 1, rum: 1, mezcal: 1 },
 }
 
 const PLACE: Record<string, Boost> = {
   'home':           { beer: 2, whisky: 1, cider: 1, rum: 1, cream: 1 },
-  'bar':            { stout: 1, premLager: 2, tequila: 2, whisky: 2, vodka: 1, beer: 1, gin: 1, mezcal: 1 },
+  'bar':            { stout: 1, premLager: 2, ipa: 2, tequila: 2, whisky: 2, vodka: 1, beer: 1, gin: 1, mezcal: 1 },
   'club':           { mexLager: 1, vodka: 2, tequila: 2, jager: 1, rum: 1 },
-  'restaurant':     { premLager: 1, spritz: 2, gin: 2, sipping: 1, tequila: 1, mezcal: 1 },
+  'restaurant':     { premLager: 1, wheat: 1, abbey: 1, ipa: 1, spritz: 2, gin: 2, sipping: 1, tequila: 1, mezcal: 1 },
   "friend's place": { beer: 2, vodka: 2, rum: 1, cider: 1 },
-  'outdoors':       { stout: -1, beer: 2, cider: 2, tequila: 1, lightRum: 1, spritz: 1, cream: -1, sipping: -1 },
+  'outdoors':       { stout: -1, abbey: -1, beer: 2, cider: 2, tequila: 1, lightRum: 1, spritz: 1, cream: -1, sipping: -1 },
 }
 
 const WEATHER: Record<string, Boost> = {
-  'hot':   { stout: -1, lightBeer: 2, mexLager: 2, beer: 2, spritz: 2, vodka: 2, lightRum: 2, cider: 2, tequila: 1, gin: 1, cream: -1, sipping: -1, whisky: -1 },
-  'warm':  { stout: -1, mexLager: 2, spritz: 2, beer: 2, cider: 2, vodka: 1, tequila: 1, gin: 1, rum: 1 },
-  'cool':  { premLager: 1, whisky: 1, rum: 1, liqueur: 1 },
-  'rainy': { stout: 1, whisky: 1, rum: 1, liqueur: 1 },
-  'cold':  { stout: 2, mexLager: -1, lightBeer: -1, whisky: 2, cream: 2, spicedRum: 1, liqueur: 1, sipping: 1 },
-  'snowy': { stout: 2, mexLager: -1, lightBeer: -1, whisky: 2, cream: 2, spicedRum: 1, liqueur: 1, sipping: 1 },
+  'hot':   { stout: -1, abbey: -1, ipa: -1, wheat: 2, lightBeer: 2, mexLager: 2, beer: 2, spritz: 2, vodka: 2, lightRum: 2, cider: 2, tequila: 1, gin: 1, cream: -1, sipping: -1, whisky: -1 },
+  'warm':  { stout: -1, wheat: 2, mexLager: 2, spritz: 2, beer: 2, cider: 2, vodka: 1, tequila: 1, gin: 1, rum: 1 },
+  'cool':  { premLager: 1, ipa: 1, abbey: 1, whisky: 1, rum: 1, liqueur: 1 },
+  'rainy': { stout: 1, ipa: 1, whisky: 1, rum: 1, liqueur: 1 },
+  'cold':  { stout: 2, abbey: 1, wheat: -1, mexLager: -1, lightBeer: -1, whisky: 2, cream: 2, spicedRum: 1, liqueur: 1, sipping: 1 },
+  'snowy': { stout: 2, abbey: 1, wheat: -1, mexLager: -1, lightBeer: -1, whisky: 2, cream: 2, spicedRum: 1, liqueur: 1, sipping: 1 },
   'any':   {},
 }
 
 const MOOD: Record<string, Boost> = {
-  'chill':       { beer: 2, sipping: 1, cider: 1 },
-  'melancholy':  { stout: 1, beer: 1, whisky: 1, cream: 1, sipping: 1 },
-  'savage':      { lightBeer: 1, tequila: 2, mezcal: 2, jager: 2, vodka: 1 },
+  'chill':       { beer: 2, ipa: 1, sipping: 1, cider: 1 },
+  'melancholy':  { stout: 1, abbey: 1, ipa: 1, beer: 1, whisky: 1, cream: 1, sipping: 1 },
+  'savage':      { lightBeer: 1, ipa: 1, domLager: 1, tequila: 2, mezcal: 2, jager: 2, vodka: 1 },
   'spicy':       { tequila: 2, mezcal: 2, spicedRum: 1, vodka: 1 },
-  'adventurous': { stout: 1, mezcal: 2, tequila: 1, gin: 1, jager: 1 },
+  'adventurous': { stout: 1, ipa: 2, abbey: 1, mezcal: 2, tequila: 1, gin: 1, jager: 1 },
   'radiant':     { spritz: 2, vodka: 1, tequila: 1, gin: 1, lightRum: 1, cider: 1 },
   'classy':      { gin: 2, sipping: 2, whisky: 1, spritz: 1, tequila: 1 },
 }
@@ -207,16 +224,18 @@ const FAMILY: Record<Brand['category'], string> = {
   liqueur: 'liqueur', beer: 'beer', cider: 'cider',
 }
 const VARIETY_GAP = 2
-export const familyOf = (b: Brand) => FAMILY[b.category]
+const BEER_STYLES: DrinkKey[] = ['stout', 'lightBeer', 'mexLager', 'premLager', 'domLager', 'wheat', 'ipa', 'abbey']
+export const familyOf = (b: Brand) =>
+  b.category === 'beer' ? (EXTRA_TAGS[b.id] ?? []).find(t => BEER_STYLES.includes(t)) ?? 'beer' : FAMILY[b.category]
 
 export function tryOrder(ranked: RankedBrand[]): RankedBrand[] {
   if (ranked.length < 3) return ranked
   const left = ranked.slice(1)
   const out = [ranked[0]]
   while (left.length) {
-    const lastFam = FAMILY[out[out.length - 1].brand.category]
+    const lastFam = familyOf(out[out.length - 1].brand)
     const best = left[0].score
-    let i = left.findIndex(r => FAMILY[r.brand.category] !== lastFam && r.score >= best - VARIETY_GAP)
+    let i = left.findIndex(r => familyOf(r.brand) !== lastFam && r.score >= best - VARIETY_GAP)
     if (i < 0) i = 0
     out.push(left.splice(i, 1)[0])
   }

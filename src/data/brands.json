@@ -1378,6 +1378,627 @@
     ]
   },
   {
+    "id": "budweiser",
+    "displayName": "Budweiser",
+    "category": "beer",
+    "flavorNotes": [
+      "crisp",
+      "clean",
+      "light malt"
+    ],
+    "vibeTags": [
+      "classic",
+      "casual",
+      "game-day"
+    ],
+    "strength": "light",
+    "priceTier": "budget",
+    "mixers": [
+      "tomato juice",
+      "lemon-lime soda"
+    ],
+    "occasions": [
+      "game day",
+      "barbecue"
+    ],
+    "weatherFits": [
+      "warm",
+      "hot"
+    ],
+    "abv": 5,
+    "cocktails": [
+      "Michelada",
+      "Beer Shandy"
+    ]
+  },
+  {
+    "id": "coors-light",
+    "displayName": "Coors Light",
+    "category": "beer",
+    "flavorNotes": [
+      "light",
+      "crisp",
+      "clean"
+    ],
+    "vibeTags": [
+      "casual",
+      "party",
+      "refreshing"
+    ],
+    "strength": "light",
+    "priceTier": "budget",
+    "mixers": [
+      "lime juice",
+      "tomato juice"
+    ],
+    "occasions": [
+      "house party",
+      "game day"
+    ],
+    "weatherFits": [
+      "hot",
+      "warm"
+    ],
+    "abv": 4,
+    "cocktails": [
+      "Chelada",
+      "Michelada"
+    ]
+  },
+  {
+    "id": "molson-canadian",
+    "displayName": "Molson Canadian",
+    "category": "beer",
+    "flavorNotes": [
+      "crisp",
+      "malty",
+      "clean"
+    ],
+    "vibeTags": [
+      "classic",
+      "casual",
+      "social"
+    ],
+    "strength": "light",
+    "priceTier": "budget",
+    "mixers": [
+      "tomato juice",
+      "lemon-lime soda"
+    ],
+    "occasions": [
+      "game day",
+      "cottage"
+    ],
+    "weatherFits": [
+      "any"
+    ],
+    "abv": 5,
+    "cocktails": [
+      "Michelada",
+      "Shandy"
+    ]
+  },
+  {
+    "id": "labatt-blue",
+    "displayName": "Labatt Blue",
+    "category": "beer",
+    "flavorNotes": [
+      "light malt",
+      "crisp",
+      "mild hops"
+    ],
+    "vibeTags": [
+      "casual",
+      "easygoing",
+      "game-day"
+    ],
+    "strength": "light",
+    "priceTier": "budget",
+    "mixers": [
+      "lemonade",
+      "tomato juice"
+    ],
+    "occasions": [
+      "game day",
+      "barbecue"
+    ],
+    "weatherFits": [
+      "warm",
+      "hot"
+    ],
+    "abv": 5,
+    "cocktails": [
+      "Shandy",
+      "Michelada"
+    ]
+  },
+  {
+    "id": "michelob-ultra",
+    "displayName": "Michelob Ultra",
+    "category": "beer",
+    "flavorNotes": [
+      "light",
+      "crisp",
+      "citrus"
+    ],
+    "vibeTags": [
+      "refreshing",
+      "daytime",
+      "sunny"
+    ],
+    "strength": "light",
+    "priceTier": "mid",
+    "mixers": [
+      "lime juice",
+      "tomato juice"
+    ],
+    "occasions": [
+      "patio",
+      "beach"
+    ],
+    "weatherFits": [
+      "hot",
+      "warm"
+    ],
+    "abv": 4.2,
+    "cocktails": [
+      "Chelada",
+      "Michelada"
+    ]
+  },
+  {
+    "id": "stella-artois",
+    "displayName": "Stella Artois",
+    "category": "beer",
+    "flavorNotes": [
+      "crisp",
+      "floral hops",
+      "malty"
+    ],
+    "vibeTags": [
+      "classic",
+      "refined",
+      "evening"
+    ],
+    "strength": "light",
+    "priceTier": "mid",
+    "mixers": [
+      "lemonade",
+      "lemon-lime soda"
+    ],
+    "occasions": [
+      "dinner",
+      "patio"
+    ],
+    "weatherFits": [
+      "warm",
+      "cool"
+    ],
+    "abv": 5,
+    "cocktails": [
+      "Shandy",
+      "Radler"
+    ]
+  },
+  {
+    "id": "peroni",
+    "displayName": "Peroni Nastro Azzurro",
+    "category": "beer",
+    "flavorNotes": [
+      "crisp",
+      "dry",
+      "citrus"
+    ],
+    "vibeTags": [
+      "elegant",
+      "sleek",
+      "golden-hour"
+    ],
+    "strength": "light",
+    "priceTier": "mid",
+    "mixers": [
+      "lemonade"
+    ],
+    "occasions": [
+      "dinner",
+      "patio"
+    ],
+    "weatherFits": [
+      "warm",
+      "hot"
+    ],
+    "abv": 5,
+    "cocktails": [
+      "Shandy",
+      "Radler"
+    ]
+  },
+  {
+    "id": "pilsner-urquell",
+    "displayName": "Pilsner Urquell",
+    "category": "beer",
+    "flavorNotes": [
+      "bitter",
+      "biscuit malt",
+      "grassy hops"
+    ],
+    "vibeTags": [
+      "classic",
+      "craft",
+      "pub"
+    ],
+    "strength": "light",
+    "priceTier": "mid",
+    "mixers": [
+      "none"
+    ],
+    "occasions": [
+      "pub night"
+    ],
+    "weatherFits": [
+      "cool",
+      "any"
+    ],
+    "abv": 4.4,
+    "cocktails": [
+      "Shandy"
+    ]
+  },
+  {
+    "id": "steam-whistle",
+    "displayName": "Steam Whistle Pilsner",
+    "category": "beer",
+    "flavorNotes": [
+      "crisp",
+      "clean",
+      "grassy hops"
+    ],
+    "vibeTags": [
+      "craft",
+      "social",
+      "refreshing"
+    ],
+    "strength": "light",
+    "priceTier": "mid",
+    "mixers": [
+      "none",
+      "lemonade"
+    ],
+    "occasions": [
+      "patio",
+      "ball game"
+    ],
+    "weatherFits": [
+      "warm",
+      "hot"
+    ],
+    "abv": 5,
+    "cocktails": [
+      "Shandy",
+      "Radler"
+    ]
+  },
+  {
+    "id": "modelo-especial",
+    "displayName": "Modelo Especial",
+    "category": "beer",
+    "flavorNotes": [
+      "crisp",
+      "light malt",
+      "clean"
+    ],
+    "vibeTags": [
+      "sunny",
+      "casual",
+      "beachy"
+    ],
+    "strength": "light",
+    "priceTier": "mid",
+    "mixers": [
+      "lime juice",
+      "tomato juice"
+    ],
+    "occasions": [
+      "taco night",
+      "patio"
+    ],
+    "weatherFits": [
+      "hot",
+      "warm"
+    ],
+    "abv": 4.4,
+    "cocktails": [
+      "Michelada",
+      "Chelada"
+    ]
+  },
+  {
+    "id": "hoegaarden",
+    "displayName": "Hoegaarden",
+    "category": "beer",
+    "flavorNotes": [
+      "orange peel",
+      "coriander",
+      "wheat"
+    ],
+    "vibeTags": [
+      "refreshing",
+      "bright",
+      "golden-hour"
+    ],
+    "strength": "light",
+    "priceTier": "mid",
+    "mixers": [
+      "none"
+    ],
+    "occasions": [
+      "brunch",
+      "patio"
+    ],
+    "weatherFits": [
+      "warm",
+      "hot"
+    ],
+    "abv": 4.9,
+    "cocktails": [
+      "Radler",
+      "Shandy"
+    ]
+  },
+  {
+    "id": "blue-moon",
+    "displayName": "Blue Moon Belgian White",
+    "category": "beer",
+    "flavorNotes": [
+      "orange",
+      "coriander",
+      "wheat"
+    ],
+    "vibeTags": [
+      "bright",
+      "sunny",
+      "approachable"
+    ],
+    "strength": "light",
+    "priceTier": "mid",
+    "mixers": [
+      "none"
+    ],
+    "occasions": [
+      "brunch",
+      "patio"
+    ],
+    "weatherFits": [
+      "warm",
+      "hot"
+    ],
+    "abv": 5.4,
+    "cocktails": [
+      "Shandy"
+    ]
+  },
+  {
+    "id": "sierra-nevada-pale",
+    "displayName": "Sierra Nevada Pale Ale",
+    "category": "beer",
+    "flavorNotes": [
+      "pine",
+      "citrus",
+      "caramel malt"
+    ],
+    "vibeTags": [
+      "craft",
+      "classic",
+      "bold"
+    ],
+    "strength": "medium",
+    "priceTier": "mid",
+    "mixers": [
+      "none"
+    ],
+    "occasions": [
+      "pub night",
+      "burger night"
+    ],
+    "weatherFits": [
+      "cool",
+      "any"
+    ],
+    "abv": 5.6,
+    "cocktails": [
+      "Beer Shandy"
+    ]
+  },
+  {
+    "id": "lagunitas-ipa",
+    "displayName": "Lagunitas IPA",
+    "category": "beer",
+    "flavorNotes": [
+      "citrus",
+      "pine",
+      "resinous hops"
+    ],
+    "vibeTags": [
+      "craft",
+      "bold",
+      "adventurous"
+    ],
+    "strength": "medium",
+    "priceTier": "mid",
+    "mixers": [
+      "none"
+    ],
+    "occasions": [
+      "pub night"
+    ],
+    "weatherFits": [
+      "any"
+    ],
+    "abv": 6.2,
+    "cocktails": [
+      "Beer Shandy"
+    ]
+  },
+  {
+    "id": "goose-island-ipa",
+    "displayName": "Goose Island IPA",
+    "category": "beer",
+    "flavorNotes": [
+      "grapefruit",
+      "pine",
+      "bitter"
+    ],
+    "vibeTags": [
+      "craft",
+      "bold",
+      "social"
+    ],
+    "strength": "medium",
+    "priceTier": "mid",
+    "mixers": [
+      "none"
+    ],
+    "occasions": [
+      "game day",
+      "pub night"
+    ],
+    "weatherFits": [
+      "any"
+    ],
+    "abv": 5.9,
+    "cocktails": [
+      "Beer Shandy"
+    ]
+  },
+  {
+    "id": "mad-tom-ipa",
+    "displayName": "Muskoka Mad Tom IPA",
+    "category": "beer",
+    "flavorNotes": [
+      "citrus",
+      "pine",
+      "bitter"
+    ],
+    "vibeTags": [
+      "craft",
+      "adventurous",
+      "bold"
+    ],
+    "strength": "medium",
+    "priceTier": "mid",
+    "mixers": [
+      "none"
+    ],
+    "occasions": [
+      "cottage",
+      "pub night"
+    ],
+    "weatherFits": [
+      "cool",
+      "any"
+    ],
+    "abv": 6.4,
+    "cocktails": [
+      "Beer Shandy"
+    ]
+  },
+  {
+    "id": "leffe-blonde",
+    "displayName": "Leffe Blonde",
+    "category": "beer",
+    "flavorNotes": [
+      "honey",
+      "spice",
+      "fruity"
+    ],
+    "vibeTags": [
+      "refined",
+      "sipping",
+      "smooth"
+    ],
+    "strength": "medium",
+    "priceTier": "premium",
+    "mixers": [
+      "none"
+    ],
+    "occasions": [
+      "dinner"
+    ],
+    "weatherFits": [
+      "cool",
+      "cold"
+    ],
+    "abv": 6.6,
+    "cocktails": []
+  },
+  {
+    "id": "angry-orchard",
+    "displayName": "Angry Orchard Crisp Apple",
+    "category": "cider",
+    "flavorNotes": [
+      "apple",
+      "sweet",
+      "crisp"
+    ],
+    "vibeTags": [
+      "easygoing",
+      "refreshing",
+      "sunny"
+    ],
+    "strength": "light",
+    "priceTier": "mid",
+    "mixers": [
+      "none",
+      "lemonade"
+    ],
+    "occasions": [
+      "patio",
+      "picnic"
+    ],
+    "weatherFits": [
+      "warm",
+      "hot"
+    ],
+    "abv": 5,
+    "cocktails": [
+      "Cider Shandy",
+      "Cider Spritz"
+    ]
+  },
+  {
+    "id": "magners",
+    "displayName": "Magners Original Irish Cider",
+    "category": "cider",
+    "flavorNotes": [
+      "apple",
+      "crisp",
+      "dry"
+    ],
+    "vibeTags": [
+      "pub",
+      "refreshing",
+      "casual"
+    ],
+    "strength": "light",
+    "priceTier": "mid",
+    "mixers": [
+      "none"
+    ],
+    "occasions": [
+      "pub night",
+      "patio"
+    ],
+    "weatherFits": [
+      "warm",
+      "any"
+    ],
+    "abv": 4.5,
+    "cocktails": [
+      "Snakebite",
+      "Cider Shandy"
+    ]
+  },
+  {
     "id": "alberta-premium",
     "displayName": "Alberta Premium Rye",
     "category": "whiskey",
