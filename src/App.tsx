@@ -9,7 +9,7 @@ import DrinkDirectory from './components/DrinkDirectory'
 import type { Answers, Brand } from './types'
 import { drinkName } from './lib/serve.mjs'
 import { optionsFor, dropContradictions } from './logic/combos'
-import { tryOrder, scoreSide, pickSide, sideOf, wittyRationale, pickMixer } from './logic/scorer'
+import { tryOrder, familyOf, scoreSide, pickSide, sideOf, wittyRationale, pickMixer } from './logic/scorer'
 import type { Side } from './logic/scorer'
 import { readSharedResult, buildShareUrl, clearSharedParams } from './lib/shareLink'
 import brandsRaw from './data/brands.json'
@@ -224,7 +224,23 @@ export default function App() {
     : showShared && sharedSide !== sidePick.side
       ? 'This is the pick they shared.'
       : sidePick.why
-  const shownAlts = alts.filter(a => a.id !== winner?.id)
+  // "Want something different?": the next two matches after the one showing, each a
+  // different kind of bottle from it and from each other, so they change with Try another
+  const shownAlts = useMemo(() => {
+    if (!winner) return alts
+    const start = Math.max(0, ranked.findIndex(r => r.brand.id === winner.id))
+    const seen = new Set([familyOf(winner)])
+    const picks: Brand[] = []
+    for (let k = 1; k < ranked.length && picks.length < 2; k++) {
+      const b = ranked[(start + k) % ranked.length].brand
+      if (!seen.has(familyOf(b))) { picks.push(b); seen.add(familyOf(b)) }
+    }
+    for (let k = 1; k < ranked.length && picks.length < 2; k++) {
+      const b = ranked[(start + k) % ranked.length].brand
+      if (b.id !== winner.id && !picks.includes(b)) picks.push(b)
+    }
+    return picks
+  }, [winner, ranked, alts])
   const shareUrl  = winner ? buildShareUrl(winner.id, mixer, answers) : undefined
   const shareText = winner
     ? `Drunkard's Dilemma says I'm drinking ${drinkName(winner, mixer)} tonight. What's yours?`

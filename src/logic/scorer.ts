@@ -207,6 +207,7 @@ const FAMILY: Record<Brand['category'], string> = {
   liqueur: 'liqueur', beer: 'beer', cider: 'cider',
 }
 const VARIETY_GAP = 2
+export const familyOf = (b: Brand) => FAMILY[b.category]
 
 export function tryOrder(ranked: RankedBrand[]): RankedBrand[] {
   if (ranked.length < 3) return ranked
